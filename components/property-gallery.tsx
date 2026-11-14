@@ -91,7 +91,7 @@ export function PropertyGallery({
                 prev()
               }}
               aria-label="Previous image"
-              className="absolute start-4 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-ink-900 shadow-lg backdrop-blur transition hover:bg-white"
+              className="absolute start-4 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-ink-900 shadow-lg transition hover:bg-white"
             >
               <PrevIcon className="size-5" />
             </button>
@@ -102,18 +102,18 @@ export function PropertyGallery({
                 next()
               }}
               aria-label="Next image"
-              className="absolute end-4 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-ink-900 shadow-lg backdrop-blur transition hover:bg-white"
+              className="absolute end-4 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-ink-900 shadow-lg transition hover:bg-white"
             >
               <NextIcon className="size-5" />
             </button>
-            <span className="absolute bottom-4 end-4 rounded-full bg-ink-950/70 px-3 py-1 text-xs font-bold text-white backdrop-blur">
+            <span className="absolute bottom-4 end-4 rounded-full bg-ink-950/70 px-3 py-1 text-xs font-bold text-white">
               {index + 1} / {images.length}
             </span>
           </>
         )}
       </button>
 
-      <div className="flex gap-3 overflow-x-auto p-4">
+      <div className="flex gap-3 overflow-x-auto overscroll-x-contain p-4">
         {images.map((src, i) => (
           <button
             key={src + i}
@@ -138,7 +138,7 @@ export function PropertyGallery({
       </div>
 
       {open && (
-        <div className="fixed inset-0 z-[60] bg-ink-950/95 backdrop-blur-sm" role="dialog" aria-modal="true">
+        <div className="fixed inset-0 z-[60] bg-ink-950/95" role="dialog" aria-modal="true">
           <button
             type="button"
             onClick={() => setOpen(false)}
@@ -178,7 +178,7 @@ export function PropertyGallery({
               </>
             )}
 
-            <span className="absolute bottom-6 start-1/2 -translate-x-1/2 rounded-full bg-white/10 px-4 py-1.5 text-sm font-bold text-white ring-1 ring-white/20 backdrop-blur">
+            <span className="absolute bottom-6 start-1/2 -translate-x-1/2 rounded-full bg-white/10 px-4 py-1.5 text-sm font-bold text-white ring-1 ring-white/20">
               {index + 1} / {images.length}
             </span>
           </div>

@@ -80,12 +80,12 @@ export function SiteFooter({
       {/* soft glows */}
       <div className="bg-grid-dark absolute inset-0 opacity-30" />
       <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-gold-500/50 to-transparent" />
-      <div className="absolute -end-40 -top-40 size-[30rem] rounded-full bg-brand-600/15 blur-3xl" />
-      <div className="absolute -start-40 bottom-0 size-[30rem] rounded-full bg-gold-500/10 blur-3xl" />
+      <div className="absolute -end-40 -top-40 size-[30rem] rounded-full bg-[radial-gradient(closest-side,rgba(30,138,105,0.18),transparent)]" />
+      <div className="absolute -start-40 bottom-0 size-[30rem] rounded-full bg-[radial-gradient(closest-side,rgba(207,162,51,0.12),transparent)]" />
 
       {/* ================= Contact strip ================= */}
       <div className="relative mx-auto max-w-7xl px-4 pt-16 sm:px-6 lg:px-8">
-        <div className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-gradient-to-r from-brand-900/60 via-ink-950 to-ink-950 px-6 py-8 backdrop-blur sm:px-10">
+        <div className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-gradient-to-r from-brand-900/60 via-ink-950 to-ink-950 px-6 py-8 sm:px-10">
           <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-gold-400/50 to-transparent" />
           <div className="flex flex-col items-center justify-between gap-6 lg:flex-row">
             <div className="text-center lg:text-start">

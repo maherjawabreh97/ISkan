@@ -90,7 +90,7 @@ export function PropertyCard({
 
         <span className="pointer-events-none absolute start-2.5 top-2.5 flex flex-col items-start gap-1">
           <span
-            className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide backdrop-blur ${
+            className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide  ${
               property.purpose === "rent"
                 ? "bg-brand-400/90 text-white"
                 : "bg-gold-400/95 text-ink-950"
@@ -99,7 +99,7 @@ export function PropertyCard({
             {purposeLabel}
           </span>
           {isNew && (
-            <span className="rounded-full bg-rose-500/90 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-white backdrop-blur">
+            <span className="rounded-full bg-rose-500/90 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-white ">
               {locale === "ar" ? "جديد" : "New"}
             </span>
           )}
@@ -108,32 +108,32 @@ export function PropertyCard({
         {/* Special-attribute badges (top-end, stacked). */}
         <span className="pointer-events-none absolute end-2.5 top-2.5 flex flex-col items-end gap-1">
           {property.citizenshipEligible === true && (
-            <span className="rounded-full bg-emerald-500/90 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-white backdrop-blur">
+            <span className="rounded-full bg-emerald-500/90 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-white ">
               {dict.common.citizenshipEligibleShort}
             </span>
           )}
           {property.installment && (
-            <span className="rounded-full bg-blue-500/90 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-white backdrop-blur">
+            <span className="rounded-full bg-blue-500/90 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-white ">
               {dict.common.installment}
             </span>
           )}
           {property.underConstruction && (
-            <span className="rounded-full bg-amber-500/90 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-white backdrop-blur">
+            <span className="rounded-full bg-amber-500/90 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-white ">
               {dict.common.underConstruction}
             </span>
           )}
           {property.readyToMove && (
-            <span className="rounded-full bg-teal-500/90 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-white backdrop-blur">
+            <span className="rounded-full bg-teal-500/90 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-white ">
               {dict.common.readyToMove}
             </span>
           )}
           {property.luxury && (
-            <span className="rounded-full bg-ink-950/80 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-gold-300 backdrop-blur">
+            <span className="rounded-full bg-ink-950/80 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-gold-300 ">
               {dict.common.luxury}
             </span>
           )}
           {property.seaView && (
-            <span className="rounded-full bg-sky-500/90 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-white backdrop-blur">
+            <span className="rounded-full bg-sky-500/90 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-white ">
               {dict.common.seaView}
             </span>
           )}

@@ -341,7 +341,7 @@ const ar = {
     beykoz: "بيكوز",
     beylikduzu: "بيليك دوزو",
     beyoglu: "بي أوغلو",
-    buyukcekmece: "بüyük تشكمجة",
+    buyukcekmece: "بيوك تشكمجة",
     catalca: "تشاتالجاك",
     cekmekoy: "تشكمكوي",
     esenler: "إسنلر",

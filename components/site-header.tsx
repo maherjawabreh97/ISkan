@@ -1,11 +1,11 @@
 "use client"
 
-import { useEffect, useState } from "react"
 import { Home, Building2, Plus, UserCog, LogIn } from "lucide-react"
 import Link from "next/link"
 import type { Dictionary } from "@/lib/dictionaries/types"
 import type { Locale } from "@/lib/i18n"
 import { site } from "@/lib/site"
+import { useScrolledPast } from "@/lib/use-scrolled-past"
 import { LanguageSwitcher } from "./language-switcher"
 import { CurrencySwitcher } from "./currency-switcher"
 import { Logo } from "./logo"
@@ -22,14 +22,7 @@ export function SiteHeader({
   dict: Dictionary
   signedIn?: boolean
 }) {
-  const [scrolled, setScrolled] = useState(false)
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 10)
-    onScroll()
-    window.addEventListener("scroll", onScroll, { passive: true })
-    return () => window.removeEventListener("scroll", onScroll)
-  }, [])
+  const scrolled = useScrolledPast(10)
 
   const navItems = [
     { icon: Home, label: dict.nav.home, href: `/${locale}` },
@@ -38,7 +31,7 @@ export function SiteHeader({
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 border-b border-white/[0.06] bg-ink-950/[0.97] backdrop-blur-xl transition-shadow duration-500 ${
+      className={`fixed inset-x-0 top-0 z-50 border-b border-white/[0.06] bg-ink-950 transition-shadow duration-300 ${
         scrolled ? "shadow-[0_20px_50px_-20px_rgba(0,0,0,0.65)]" : ""
       }`}
     >

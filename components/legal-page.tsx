@@ -60,8 +60,8 @@ export function LegalPage({
     <>
       <section className="relative overflow-hidden bg-ink-950 py-14 text-white lg:py-16">
         <div className="bg-grid-dark absolute inset-0 opacity-50" />
-        <div className="absolute -start-24 top-0 size-72 rounded-full bg-brand-600/20 blur-3xl" />
-        <div className="absolute -end-20 bottom-0 size-72 rounded-full bg-gold-500/15 blur-3xl" />
+        <div className="orb-brand absolute -start-24 top-0 size-72 rounded-full" />
+        <div className="orb-gold absolute -end-20 bottom-0 size-72 rounded-full" />
         <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-gold-500/40 to-transparent" />
         <div className="relative mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
           <nav className="flex items-center gap-1.5 text-xs font-bold text-white/50">

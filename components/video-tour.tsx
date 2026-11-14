@@ -47,7 +47,7 @@ export function VideoTour({
               type="button"
               onClick={prev}
               aria-label="Previous video"
-              className="absolute start-3 top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-ink-900 shadow-lg backdrop-blur transition hover:bg-white"
+              className="absolute start-3 top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-ink-900 shadow-lg transition hover:bg-white"
             >
               <PrevIcon className="size-5" />
             </button>
@@ -55,11 +55,11 @@ export function VideoTour({
               type="button"
               onClick={next}
               aria-label="Next video"
-              className="absolute end-3 top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-ink-900 shadow-lg backdrop-blur transition hover:bg-white"
+              className="absolute end-3 top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-ink-900 shadow-lg transition hover:bg-white"
             >
               <NextIcon className="size-5" />
             </button>
-            <span className="absolute bottom-3 end-3 rounded-full bg-ink-950/70 px-3 py-1 text-xs font-bold text-white backdrop-blur">
+            <span className="absolute bottom-3 end-3 rounded-full bg-ink-950/70 px-3 py-1 text-xs font-bold text-white">
               {active + 1} / {total}
             </span>
           </>

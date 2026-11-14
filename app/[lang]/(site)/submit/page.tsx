@@ -59,7 +59,7 @@ export default async function SubmitPage({ params, searchParams }: PageProps) {
     <div className="bg-sand-50">
       {/* Hero */}
       <section className="relative overflow-hidden bg-gradient-to-br from-ink-950 via-ink-900 to-brand-900 px-4 py-10 text-white sm:px-6 sm:py-12">
-        <div className="pointer-events-none absolute -top-24 end-[-6rem] size-72 rounded-full bg-gold-400/10 blur-3xl" />
+        <div className="orb-gold pointer-events-none absolute -top-24 end-[-6rem] size-72 rounded-full" />
         <div className="relative mx-auto max-w-5xl text-center">
           <span className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.16em] text-gold-300">
             <Sparkles className="size-3.5" />

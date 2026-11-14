@@ -5,8 +5,8 @@ export function NotFoundView() {
   return (
     <div className="relative flex min-h-[70vh] items-center overflow-hidden bg-ink-950 py-24 text-white">
       <div className="bg-grid-dark absolute inset-0 opacity-50" />
-      <div className="absolute -end-24 top-0 size-72 rounded-full bg-brand-600/20 blur-3xl" />
-      <div className="absolute -start-20 bottom-0 size-72 rounded-full bg-gold-500/15 blur-3xl" />
+      <div className="orb-brand absolute -end-24 top-0 size-72 rounded-full" />
+      <div className="orb-gold absolute -start-20 bottom-0 size-72 rounded-full" />
       <div className="relative mx-auto flex max-w-lg flex-col items-center px-4 text-center">
         <span className="inline-flex size-20 shrink-0 place-items-center rounded-full bg-brand-600/20 text-6xl font-black text-brand-400">
           404

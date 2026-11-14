@@ -55,15 +55,36 @@ body {
      site. Fixed-width figures keep those digits aligned; proportional ones
      make each price a slightly different width, which reads as untidy. */
   font-variant-numeric: tabular-nums;
-  text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Smooth, premium-feeling scroll for the whole site. */
+/* No global `scroll-behavior: smooth`: on mobile it turns every route change
+   into an animation from the old scroll offset and fights the browser's native
+   momentum. In-page anchors that want easing can opt in individually. */
 html {
-  scroll-behavior: smooth;
   scroll-padding-top: 4rem;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  /* `clip` (not `hidden`) keeps position: sticky working while stopping a
+     single over-wide element from making the whole page wobble sideways. */
+  overflow-x: clip;
+}
+
+/* Kill the 300ms double-tap delay on touch targets without disabling zoom. */
+a,
+button,
+[role="button"],
+summary,
+label,
+input,
+select,
+textarea {
+  touch-action: manipulation;
 }
 
 /* Subtle focus ring that matches the brand. */
@@ -75,10 +96,19 @@ html {
 
 /* Card hover micro-interaction: a gentle lift + shadow bloom. The lift itself
    comes from the `hover:-translate-y-*` utility on each card, so this only
-   supplies the easing. */
+   supplies the easing. `will-change` is deliberately absent — flagging every
+   card as a compositor layer promotes dozens of large image textures and is a
+   classic source of mobile scroll jank. */
 .card-raised {
-  transition: transform 0.3s cubic-bezier(0.22, 0.61, 0.36, 1),
-    box-shadow 0.3s ease, border-color 0.3s ease;
+  transition: transform 0.35s cubic-bezier(0.22, 0.61, 0.36, 1),
+    box-shadow 0.35s ease, border-color 0.35s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card-raised:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-card);
+  }
 }
 
 /* Premium button press feedback. */
@@ -160,10 +190,16 @@ button:disabled,
   color: transparent;
 }
 
+/* The hero search panel used to be a real backdrop blur. A large blurred
+   surface that scrolls over an image is one of the most expensive things a
+   phone can composite, and at 86% opacity the solid panel is visually the
+   same. */
 .glass-dark {
-  background: rgb(6 13 22 / 0.55);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  background: linear-gradient(
+    145deg,
+    rgb(6 13 22 / 0.9),
+    rgb(6 13 22 / 0.78)
+  );
 }
 
 .glass-light {
@@ -184,6 +220,24 @@ button:disabled,
 .bg-grid-soft {
   background-image: radial-gradient(rgb(10 20 32 / 0.06) 1px, transparent 1px);
   background-size: 22px 22px;
+}
+
+/* Decorative glows used to be real 64px blurs. A radial gradient looks the
+   same on a flat background, but costs nothing to rasterise on a phone. */
+.orb-brand {
+  background: radial-gradient(
+    closest-side,
+    rgb(20 112 87 / 0.22),
+    transparent
+  );
+}
+
+.orb-gold {
+  background: radial-gradient(
+    closest-side,
+    rgb(207 162 51 / 0.18),
+    transparent
+  );
 }
 
 .grain::after {
@@ -223,17 +277,6 @@ button:disabled,
     inset 0 1px 0 rgb(255 255 255 / 0.3);
 }
 
-.card-raised {
-  transition: transform 0.4s cubic-bezier(0.22, 0.61, 0.36, 1),
-    box-shadow 0.4s ease, border-color 0.4s ease;
-  will-change: transform;
-}
-
-.card-raised:hover {
-  transform: translateY(-6px);
-  box-shadow: var(--shadow-card);
-}
-
 .hero-panel-shadow {
   box-shadow: 0 30px 80px -30px rgb(0 0 0 / 0.7),
     0 0 0 1px rgb(255 255 255 / 0.14),
@@ -269,4 +312,50 @@ button:disabled,
 .text-shimmer {
   background-size: 200% auto;
   animation: shimmer 6s linear infinite;
+}
+
+/* Drawer entrance: a short, GPU-friendly slide/fade. It never starts fully
+   transparent, so the menu is readable even if the animation is skipped. */
+@keyframes drawer-in {
+  from {
+    opacity: 0.5;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-drawer-in {
+  animation: drawer-in 0.22s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+/*
+ * Phones:
+ * - reveal-on-scroll offsets read as lag when the page is already scrolling
+ *   with momentum, so content simply stays in place;
+ * - the full-hero grain overlay is a blend layer that has to be recomposed
+ *   every frame while the parallax moves.
+ */
+@media (max-width: 767px) {
+  .reveal {
+    transform: none !important;
+  }
+
+  .grain::after {
+    display: none;
+  }
+}
+
+/* Respect the OS setting for everyone who asked for less movement. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

@@ -39,11 +39,24 @@ export function PropertyCardGallery({
   })
   const [selected, setSelected] = useState(0)
 
+  // Only the visible slide is mounted at first; the next one joins it as soon
+  // as the visitor touches the carousel. Rendering all four eager photos on
+  // every card (which is what this used to do) means dozens of decodes
+  // competing with the scroll, especially on a phone. Unmounted slides show a
+  // neutral placeholder rather than a broken frame.
+  const [loadedThrough, setLoadedThrough] = useState(0)
+
+  useEffect(() => {
+    if (selected === 0) return
+    setLoadedThrough((current) =>
+      Math.max(current, Math.min(selected + 1, slides.length - 1)),
+    )
+  }, [selected, slides.length])
+
   // Embla moves slides with a CSS transform, but Chrome's lazy loader keys off
   // the element's *layout* position, which never changes. A lazy slide that is
-  // swiped into view therefore never starts loading and stays empty. Rendering
-  // every slide eagerly avoids that entirely; `fetchPriority` keeps the first
-  // photo (the one actually painted) ahead of the rest.
+  // swiped into view therefore never starts loading and stays empty, so the
+  // slides we *do* mount are explicitly eager.
   useEffect(() => {
     if (!emblaApi) return
     const sync = () => setSelected(emblaApi.selectedScrollSnap())
@@ -74,8 +87,6 @@ export function PropertyCardGallery({
           fill
           sizes="(min-width: 1280px) 25vw, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
           className="object-cover transition duration-700 group-hover:scale-[1.06]"
-          loading="eager"
-          fetchPriority="high"
         />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink-950/75 via-ink-950/5 to-transparent" />
       </div>
@@ -85,6 +96,10 @@ export function PropertyCardGallery({
   const onPointerDown = (event: PointerEvent) => {
     origin.current = { x: event.clientX, y: event.clientY }
     dragged.current = false
+    // Warm the neighbouring slide before the drag can reveal it. The main
+    // photo stays natively lazy, so a grid of cards no longer downloads every
+    // photo up front.
+    setLoadedThrough((current) => Math.max(current, 1))
   }
 
   const onPointerMove = (event: PointerEvent) => {
@@ -124,15 +139,19 @@ export function PropertyCardGallery({
               key={`${src}-${index}`}
               className="relative h-full min-w-0 flex-[0_0_100%]"
             >
-              <Image
-                src={src}
-                alt={index === 0 ? alt : ""}
-                fill
-                sizes="(min-width: 1280px) 25vw, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                className="object-cover transition duration-700 group-hover:scale-[1.06]"
-                loading="eager"
-                fetchPriority={index === 0 ? "high" : "auto"}
-              />
+              {index <= loadedThrough ? (
+                <Image
+                  src={src}
+                  alt={index === 0 ? alt : ""}
+                  fill
+                  sizes="(min-width: 1280px) 25vw, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                  className="object-cover transition duration-700 group-hover:scale-[1.06]"
+                  loading={index === 0 ? "lazy" : "eager"}
+                  fetchPriority={index === 0 ? "auto" : "low"}
+                />
+              ) : (
+                <div className="absolute inset-0 bg-slate-100" aria-hidden />
+              )}
             </div>
           ))}
         </div>
@@ -152,7 +171,7 @@ export function PropertyCardGallery({
             type="button"
             onClick={control(() => emblaApi?.scrollPrev())}
             aria-label="Previous photo"
-            className="absolute start-2 top-1/2 hidden size-7 -translate-y-1/2 place-items-center rounded-full bg-ink-950/45 text-white opacity-0 backdrop-blur-sm transition duration-200 hover:bg-ink-950/70 group-hover:opacity-100 focus-visible:opacity-100 sm:grid"
+            className="absolute start-2 top-1/2 hidden size-7 -translate-y-1/2 place-items-center rounded-full bg-ink-950/45 text-white opacity-0 transition duration-200 hover:bg-ink-950/70 group-hover:opacity-100 focus-visible:opacity-100 sm:grid"
           >
             <ChevronLeft className="size-4 rtl:-scale-x-100" />
           </button>
@@ -160,7 +179,7 @@ export function PropertyCardGallery({
             type="button"
             onClick={control(() => emblaApi?.scrollNext())}
             aria-label="Next photo"
-            className="absolute end-2 top-1/2 hidden size-7 -translate-y-1/2 place-items-center rounded-full bg-ink-950/45 text-white opacity-0 backdrop-blur-sm transition duration-200 hover:bg-ink-950/70 group-hover:opacity-100 focus-visible:opacity-100 sm:grid"
+            className="absolute end-2 top-1/2 hidden size-7 -translate-y-1/2 place-items-center rounded-full bg-ink-950/45 text-white opacity-0 transition duration-200 hover:bg-ink-950/70 group-hover:opacity-100 focus-visible:opacity-100 sm:grid"
           >
             <ChevronRight className="size-4 rtl:-scale-x-100" />
           </button>

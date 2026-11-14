@@ -250,7 +250,7 @@ export function ListingsView({
   return (
     <>
       <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200/70 sm:p-6">
-        <div className="scrollbar-none flex gap-2 overflow-x-auto pb-1">
+        <div className="scrollbar-none flex gap-2 overflow-x-auto overscroll-x-contain pb-1">
           {tabs.map((item) => {
             const active = tab === item.key
             return (

@@ -43,7 +43,7 @@ export function FavoriteButton({
       }}
       aria-pressed={active}
       aria-label="Save to favorites"
-      className={`grid place-items-center rounded-full backdrop-blur transition active:scale-90 ${
+      className={`grid place-items-center rounded-full transition active:scale-90 ${
         compact ? "size-8" : "size-10"
       } ${className} ${
         active

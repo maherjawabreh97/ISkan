@@ -57,7 +57,7 @@ export function CookieConsent({ locale }: { locale: Locale }) {
       }
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-[60] border-t border-slate-200 bg-white/95 p-4 shadow-luxe backdrop-blur sm:p-5">
+    <div className="fixed inset-x-0 bottom-0 z-[60] border-t border-slate-200 bg-white p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-luxe sm:p-5">
       <div className="mx-auto max-w-5xl">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0 flex-1">

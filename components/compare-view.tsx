@@ -1003,7 +1003,7 @@ export function CompareView({
       {/* Desktop: table (hidden on mobile) */}
       <div className="hidden md:block">
         <div className="mt-4 overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-slate-200/70">
-          <div className="overflow-x-auto snap-x snap-mandatory scroll-smooth [-webkit-overflow-scrolling:touch]">
+          <div className="overflow-x-auto overscroll-x-contain snap-x snap-mandatory [-webkit-overflow-scrolling:touch]">
           <table className="w-full border-separate border-spacing-0" style={{ minWidth: 300 }}>
             <thead className="sticky top-14 z-30">
               <tr>
@@ -1056,7 +1056,7 @@ export function CompareView({
                           )}
                           <span
                             className={cn(
-                              "absolute start-2 top-2 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide backdrop-blur",
+                              "absolute start-2 top-2 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide",
                               property.purpose === "rent"
                                 ? "bg-brand-500/90 text-white"
                                 : "bg-gold-500/90 text-ink-950",
@@ -1070,7 +1070,7 @@ export function CompareView({
                             type="button"
                             onClick={() => removeCompare(property.slug)}
                             aria-label={t("إزالة من المقارنة", "Remove from comparison")}
-                            className="absolute end-2 top-2 grid size-7 place-items-center rounded-full bg-white/90 text-slate-600 shadow-sm backdrop-blur transition hover:bg-rose-500 hover:text-white"
+                            className="absolute end-2 top-2 grid size-7 place-items-center rounded-full bg-white/90 text-slate-600 shadow-sm transition hover:bg-rose-500 hover:text-white"
                           >
                             <X className="size-4" />
                           </button>

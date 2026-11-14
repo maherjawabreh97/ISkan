@@ -16,7 +16,7 @@ import "../globals.css"
 const tajawal = Tajawal({
   variable: "--font-tajawal",
   subsets: ["arabic", "latin"],
-  weight: ["400", "500", "700", "800", "900"],
+  weight: ["400", "700", "800"],
   display: "swap",
 })
 
@@ -156,8 +156,8 @@ export default async function RootLayout({
     >
       <head>
         <Analytics nonce={nonce} />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://images.unsplash.com" />
+        {/* Fonts are self-hosted by next/font and images are proxied through
+            /_next/image, so no third-party connection is opened up front. */}
         {/* Structured data for search engines */}
         <script
           type="application/ld+json"

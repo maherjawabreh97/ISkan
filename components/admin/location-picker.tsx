@@ -208,7 +208,7 @@ export function LocationPicker({
 
           <div className="relative overflow-hidden rounded-2xl ring-1 ring-slate-200">
             <PickerMap lat={lat} lng={lng} enabled={enabled} onPick={pick} />
-            <span className="pointer-events-none absolute bottom-3 start-3 inline-flex items-center gap-1.5 rounded-full bg-ink-950/80 px-3 py-1.5 text-[11px] font-bold text-white backdrop-blur">
+            <span className="pointer-events-none absolute bottom-3 start-3 inline-flex items-center gap-1.5 rounded-full bg-ink-950/80 px-3 py-1.5 text-[11px] font-bold text-white">
               <MapPin className="size-3.5" />
               {pickOnMap}
             </span>

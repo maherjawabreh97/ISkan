@@ -67,7 +67,7 @@ export function MobileTabBar({
   return (
     <nav
       aria-label={dict.nav.properties}
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-white/[0.08] bg-ink-950/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-white/[0.08] bg-ink-950 pb-[env(safe-area-inset-bottom)] shadow-[0_-10px_30px_-20px_rgba(0,0,0,0.85)] md:hidden"
     >
       <div className="mx-auto grid max-w-lg grid-cols-5 items-end gap-0.5 px-1.5 pt-2">
         {tabs.map(({ label, href, icon: Icon, active }) => (
@@ -75,7 +75,7 @@ export function MobileTabBar({
             key={href}
             href={href}
             aria-current={active ? "page" : undefined}
-            className={`flex flex-col items-center gap-1 rounded-xl px-1 py-1.5 text-[10px] font-bold transition ${
+            className={`flex flex-col items-center gap-1 rounded-xl px-1 py-1.5 text-[10px] font-bold transition active:scale-95 ${
               active ? "text-gold-300" : "text-white/55"
             }`}
           >
@@ -105,7 +105,7 @@ export function MobileTabBar({
         <Link
           href={favoritesHref}
           aria-current={isFavorites ? "page" : undefined}
-          className={`flex flex-col items-center gap-1 rounded-xl px-1 py-1.5 text-[10px] font-bold transition ${
+          className={`flex flex-col items-center gap-1 rounded-xl px-1 py-1.5 text-[10px] font-bold transition active:scale-95 ${
             isFavorites ? "text-gold-300" : "text-white/55"
           }`}
         >
@@ -122,7 +122,7 @@ export function MobileTabBar({
         <Link
           href={accountHref}
           aria-current={isAccount || isLogin ? "page" : undefined}
-          className={`flex flex-col items-center gap-1 rounded-xl px-1 py-1.5 text-[10px] font-bold transition ${
+          className={`flex flex-col items-center gap-1 rounded-xl px-1 py-1.5 text-[10px] font-bold transition active:scale-95 ${
             isAccount || isLogin ? "text-gold-300" : "text-white/55"
           }`}
         >

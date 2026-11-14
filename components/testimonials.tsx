@@ -261,7 +261,7 @@ export function Testimonials({
           <div className="relative mx-auto mt-10 max-w-3xl">
             <div className="relative overflow-hidden rounded-[2rem] bg-white p-8 shadow-soft ring-1 ring-slate-200/70 sm:p-12">
               <span className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-brand-500 via-gold-400 to-brand-500" />
-              <span className="pointer-events-none absolute -end-16 -top-16 size-44 rounded-full bg-gold-400/10 blur-2xl" />
+              <span className="orb-gold pointer-events-none absolute -end-16 -top-16 size-44 rounded-full" />
               <span className="relative grid size-12 place-items-center rounded-2xl bg-gradient-to-br from-brand-500 to-brand-800 text-white shadow-lg shadow-brand-800/25">
                 <Quote className="size-6 rtl:-scale-x-100" />
               </span>

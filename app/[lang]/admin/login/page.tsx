@@ -24,8 +24,8 @@ export default async function AdminLoginPage({ params, searchParams }: PageProps
   return (
     <div className="relative flex min-h-dvh items-center justify-center overflow-hidden bg-ink-950 px-4 py-16">
       <div className="bg-grid-dark absolute inset-0 opacity-40" />
-      <div className="absolute -top-24 end-0 size-80 rounded-full bg-brand-600/20 blur-3xl" />
-      <div className="absolute bottom-0 -start-20 size-80 rounded-full bg-gold-500/15 blur-3xl" />
+      <div className="orb-brand absolute -top-24 end-0 size-80 rounded-full" />
+      <div className="orb-gold absolute bottom-0 -start-20 size-80 rounded-full" />
 
       <div className="relative w-full max-w-md">
         <div className="mb-5 flex items-center justify-between">
@@ -39,7 +39,7 @@ export default async function AdminLoginPage({ params, searchParams }: PageProps
           <LanguageSwitcher locale={locale} />
         </div>
 
-        <div className="rounded-3xl border border-white/10 bg-white/[0.04] p-7 shadow-2xl backdrop-blur-xl sm:p-9">
+        <div className="rounded-3xl border border-white/10 bg-white/[0.04] p-7 shadow-2xl sm:p-9">
           <span className="inline-grid size-14 place-items-center rounded-2xl bg-gradient-to-br from-gold-400 to-gold-600 text-ink-950 shadow-lg">
             <Lock className="size-6" />
           </span>

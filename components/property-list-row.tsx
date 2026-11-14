@@ -92,7 +92,7 @@ export function PropertyListRow({
         </div>
 
         <span
-          className={`absolute start-2 top-2 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide backdrop-blur ${
+          className={`absolute start-2 top-2 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide  ${
             property.purpose === "rent"
               ? "bg-brand-400/90 text-white"
               : "bg-gold-400/95 text-ink-950"

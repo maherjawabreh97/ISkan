@@ -30,7 +30,7 @@ export function CompareBar({ locale }: { locale: Locale }) {
       data-compare-bar="1"
       className="fixed left-3 top-1/2 z-40 -translate-y-1/2"
     >
-      <div className="flex w-14 flex-col items-center gap-1 rounded-2xl border border-slate-200/80 bg-white/95 p-1.5 shadow-luxe backdrop-blur-xl">
+      <div className="flex w-14 flex-col items-center gap-1 rounded-2xl border border-slate-200/80 bg-white p-1.5 shadow-luxe">
         <div className="flex flex-col items-center gap-1">
           <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-brand-600 text-[10px] font-bold text-white">
             {items.length}/{COMPARE_MAX}

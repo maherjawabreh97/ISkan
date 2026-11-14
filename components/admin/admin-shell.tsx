@@ -24,7 +24,7 @@ export function AdminShell({
 }) {
   return (
     <div className="min-h-dvh bg-ink-950">
-      <header className="relative border-b border-white/[0.08] bg-ink-950/95 backdrop-blur">
+      <header className="relative border-b border-white/[0.08] bg-ink-950">
         <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-gold-400/50 to-transparent" />
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">

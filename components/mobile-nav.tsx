@@ -93,9 +93,9 @@ export function MobileNav({
       </button>
 
       {open && (
-        <div className="fixed inset-x-0 top-0 z-50 flex h-[100dvh] max-h-[100dvh] w-full flex-col overflow-hidden bg-ink-950">
-          <div className="pointer-events-none absolute -top-32 start-[-6rem] size-80 rounded-full bg-brand-600/20 blur-3xl" />
-          <div className="pointer-events-none absolute bottom-0 end-[-6rem] size-80 rounded-full bg-gold-500/10 blur-3xl" />
+        <div className="animate-drawer-in fixed inset-x-0 top-0 z-50 flex h-[100dvh] max-h-[100dvh] w-full flex-col overflow-hidden bg-ink-950">
+          <div className="pointer-events-none absolute -top-32 start-[-6rem] size-80 rounded-full bg-[radial-gradient(closest-side,rgba(30,138,105,0.22),transparent)]" />
+          <div className="pointer-events-none absolute bottom-0 end-[-6rem] size-80 rounded-full bg-[radial-gradient(closest-side,rgba(207,162,51,0.16),transparent)]" />
 
           <div className="relative flex items-center justify-between px-5 py-4">
             <Logo locale={locale} name={dict.brand.name} onClick={() => setOpen(false)} />

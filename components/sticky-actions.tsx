@@ -1,10 +1,10 @@
 "use client"
 
-import { useEffect, useState } from "react"
 import { Heart, Phone } from "lucide-react"
 import { toggleFavorite, useFavorites } from "@/lib/use-favorites"
 import type { Dictionary } from "@/lib/dictionaries/types"
 import type { Locale } from "@/lib/i18n"
+import { useScrolledPast } from "@/lib/use-scrolled-past"
 import { WhatsAppIcon } from "@/components/whatsapp-icon"
 
 const OFFICE_WHATSAPP = "905432466309"
@@ -24,14 +24,7 @@ export function StickyActions({
 }) {
   const favorites = useFavorites()
   const saved = favorites.includes(slug)
-  const [visible, setVisible] = useState(false)
-
-  useEffect(() => {
-    const onScroll = () => setVisible(window.scrollY > 300)
-    onScroll()
-    window.addEventListener("scroll", onScroll, { passive: true })
-    return () => window.removeEventListener("scroll", onScroll)
-  }, [])
+  const visible = useScrolledPast(300)
 
   const waNumber = (whatsapp ?? OFFICE_WHATSAPP).replace(/\D/g, "")
   const whatsappHref = `https://wa.me/${waNumber}?text=${encodeURIComponent(
@@ -42,7 +35,7 @@ export function StickyActions({
 
   return (
     <div
-      className={`fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 px-4 py-3 backdrop-blur transition-transform duration-300 md:hidden ${
+      className={`fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 transition-transform duration-300 md:hidden ${
         visible ? "translate-y-0" : "translate-y-full"
       }`}
       dir={locale === "ar" ? "rtl" : "ltr"}
