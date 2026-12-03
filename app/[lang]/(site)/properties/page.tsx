@@ -3,6 +3,8 @@ import { notFound } from "next/navigation"
 import { ChevronLeft, ChevronRight, Plus } from "lucide-react"
 import { ListingsView, type ListingsFilters } from "@/components/listings-view"
 import { RecentlyViewed } from "@/components/recently-viewed"
+import { QuickRequestForm } from "@/components/quick-request-form"
+import { CostCalculator } from "@/components/cost-calculator"
 import { getDictionary, hasLocale, type Locale } from "@/lib/i18n"
 import { getProperties } from "@/lib/properties-store"
 
@@ -21,8 +23,15 @@ export async function generateMetadata({ params }: PageProps) {
     title: dict.meta.propertiesTitle,
     description: dict.meta.propertiesDescription,
     keywords: locale === "ar"
-      ? ["شقق للبيع إسطنبول", "فلل للبيع إسطنبول", "مكاتب إسطنبول", "أراضي إسطنبول", "إيجار شقق إسطنبول", "عقارات باشاكشهر", "عقارات كاياشهر", "عقارات بيليك دوزو", "عقارات إسطنبول"]
-      : ["apartments for sale Istanbul", "villas for sale Istanbul", "offices Istanbul", "land for sale Istanbul", "rent apartment Istanbul", "real estate Basaksehir", "real estate Kayashehir", "real estate Beylikduzu", "Istanbul property listings"],
+      ? ["شقق للايجار في اسطنبول", "اجار غرفة في اسطنبول", "سكنات في اسطنبول", "سكن طلابي في اسطنبول", "شقق للإيجار إسطنبول", "غرف للإيجار إسطنبول", "عقارات باشاكشهر", "عقارات كاياشهر", "عقارات بيليك دوزو", "عقارات إسطنبول"]
+      : ["apartments for rent in Istanbul", "rooms for rent in Istanbul", "housing in Istanbul", "student housing Istanbul", "rent apartment Istanbul", "Istanbul rental properties", "real estate Basaksehir", "real estate Kayashehir", "real estate Beylikduzu", "Istanbul property listings"],
+    alternates: {
+      canonical: `https://iskantr.com/${locale}/properties`,
+      languages: {
+        ar: "https://iskantr.com/ar/properties",
+        en: "https://iskantr.com/en/properties",
+      },
+    },
   }
 }
 
@@ -51,10 +60,25 @@ export default async function PropertiesPage({
     minPrice: first(query.minPrice),
     maxPrice: first(query.maxPrice),
     minBeds: first(query.minBeds),
+    furnished: first(query.furnished),
+    bills: first(query.bills),
+    people: first(query.people),
+    university: first(query.university),
     purpose: first(query.purpose),
     favorites: first(query.favorites),
     view: first(query.view),
   }
+
+  const now = Date.now()
+  const weekAgo = now - 7 * 864e5
+  const rentedThisWeek = properties.filter((property) => {
+    if (property.status !== "rented") return false
+    const updated = new Date(property.lastUpdated || property.dateAdded).getTime()
+    return Number.isFinite(updated) && updated >= weekAgo
+  }).length
+  const latestListing = [...properties].sort(
+    (a, b) => new Date(b.dateAdded).getTime() - new Date(a.dateAdded).getTime(),
+  )[0]
 
   return (
     <>
@@ -79,6 +103,31 @@ export default async function PropertiesPage({
         </div>
       </section>
 
+      {(rentedThisWeek > 0 || latestListing) && (
+        <div className="border-b border-slate-200 bg-white">
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-5 gap-y-2 px-4 py-3 text-xs font-bold text-slate-600 sm:px-6 lg:px-8">
+            {rentedThisWeek > 0 && (
+              <span className="inline-flex items-center gap-2">
+                <span className="size-2 rounded-full bg-emerald-500" />
+                {locale === "ar"
+                  ? `تم تأجير ${rentedThisWeek} عقار هذا الأسبوع`
+                  : `${rentedThisWeek} propert${rentedThisWeek === 1 ? "y" : "ies"} rented this week`}
+              </span>
+            )}
+            {latestListing && (
+              <Link
+                href={`/${locale}/properties/${latestListing.slug}`}
+                className="inline-flex min-w-0 items-center gap-2 text-slate-500 transition hover:text-brand-700"
+              >
+                <span className="size-2 rounded-full bg-gold-500" />
+                <span className="shrink-0">{locale === "ar" ? "آخر إعلان:" : "Latest listing:"}</span>
+                <span className="truncate text-ink-900">{latestListing.name[locale]}</span>
+              </Link>
+            )}
+          </div>
+        </div>
+      )}
+
       <section className="py-10 lg:py-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <ListingsView
@@ -94,6 +143,11 @@ export default async function PropertiesPage({
             dict={dict}
             className="mt-12"
           />
+
+          <div className="mt-10 grid gap-4 lg:grid-cols-2">
+            <QuickRequestForm locale={locale} />
+            <CostCalculator locale={locale} />
+          </div>
 
           {/* Tools that help a visitor decide — matcher, calculator, market data. */}
           <div className="mt-10 grid gap-3 sm:grid-cols-3">

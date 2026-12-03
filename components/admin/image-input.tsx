@@ -4,6 +4,66 @@ import Image from "next/image"
 import { useRef, useState } from "react"
 import { ImagePlus, X } from "lucide-react"
 
+const SANITIZABLE_TYPES = new Set([
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+])
+
+/**
+ * Re-encode a photo through a canvas before upload.
+ *
+ * This bakes in the EXIF orientation (so the photo does not appear sideways
+ * after EXIF is removed), strips all metadata, and caps the long edge at
+ * 2400 px — smaller files upload and scroll faster on phones. The server runs
+ * its own metadata stripper as well, so a direct API upload cannot bypass it.
+ */
+async function sanitizeImage(file: File): Promise<File> {
+  if (!SANITIZABLE_TYPES.has(file.type)) return file
+  try {
+    const bitmap = await createImageBitmap(file)
+    const scale = Math.min(1, 2400 / Math.max(bitmap.width, bitmap.height))
+    const width = Math.max(1, Math.round(bitmap.width * scale))
+    const height = Math.max(1, Math.round(bitmap.height * scale))
+    const canvas = document.createElement("canvas")
+    canvas.width = width
+    canvas.height = height
+    const context = canvas.getContext("2d")
+    if (!context) {
+      bitmap.close()
+      return file
+    }
+    context.drawImage(bitmap, 0, 0, width, height)
+    bitmap.close()
+
+    const outputType =
+      file.type === "image/png"
+        ? "image/png"
+        : file.type === "image/webp"
+          ? "image/webp"
+          : "image/jpeg"
+    const blob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob(resolve, outputType, 0.9),
+    )
+    if (!blob) return file
+
+    const extension =
+      outputType === "image/png"
+        ? ".png"
+        : outputType === "image/webp"
+          ? ".webp"
+          : ".jpg"
+    return new File(
+      [blob],
+      file.name.replace(/\.[^.]+$/, "") + extension,
+      { type: outputType, lastModified: Date.now() },
+    )
+  } catch {
+    // The server-side stripper is still the safety net.
+    return file
+  }
+}
+
 export function ImageInput({
   label,
   help,
@@ -37,7 +97,9 @@ export function ImageInput({
     setError("")
     try {
       const data = new FormData()
-      Array.from(files).forEach((file) => data.append("files", file))
+      for (const file of Array.from(files)) {
+        data.append("files", await sanitizeImage(file))
+      }
       const response = await fetch(endpoint, {
         method: "POST",
         body: data,
@@ -137,7 +199,7 @@ export function ImageInput({
         <input
           ref={inputRef}
           type="file"
-          accept="image/*"
+          accept="image/jpeg,image/png,image/webp"
           multiple
           onChange={(event) => onFiles(event.target.files)}
           className="hidden"

@@ -184,8 +184,9 @@ export function PropertyCardGallery({
             <ChevronRight className="size-4 rtl:-scale-x-100" />
           </button>
 
-          {/* Dots sit bottom-end: the price owns the bottom-start corner. */}
-          <div className="absolute bottom-2.5 end-2.5 flex items-center gap-1">
+          {/* Dots sit bottom-end: the price owns the bottom-start corner.
+              24px hit areas keep the controls usable on touch screens. */}
+          <div className="absolute bottom-2 end-2 flex items-center">
             {slides.map((src, index) => (
               <button
                 key={`dot-${src}-${index}`}
@@ -193,13 +194,17 @@ export function PropertyCardGallery({
                 onClick={control(() => emblaApi?.scrollTo(index))}
                 aria-label={`Photo ${index + 1} of ${slides.length}`}
                 aria-current={index === selected}
-                className={cn(
-                  "h-1.5 rounded-full transition-all duration-300",
-                  index === selected
-                    ? "w-4 bg-gold-400"
-                    : "w-1.5 bg-white/60 hover:bg-white",
-                )}
-              />
+                className="grid size-6 place-items-center"
+              >
+                <span
+                  className={cn(
+                    "block h-1.5 rounded-full transition-all duration-300",
+                    index === selected
+                      ? "w-4 bg-gold-400"
+                      : "w-1.5 bg-white/60 hover:bg-white",
+                  )}
+                />
+              </button>
             ))}
           </div>
         </>

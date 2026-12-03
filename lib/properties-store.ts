@@ -1,7 +1,7 @@
 import { promises as fs } from "node:fs"
 import path from "node:path"
 import type { Property } from "./properties"
-import { properties as seedProperties } from "./properties"
+import { properties as seedProperties, toPublicProperty } from "./properties"
 import { getSupabase, hasSupabase } from "./supabase"
 
 const DATA_DIR = path.join(process.cwd(), "data")
@@ -38,7 +38,8 @@ async function writeAll(list: Property[]): Promise<void> {
   await fs.writeFile(DATA_FILE, JSON.stringify(list, null, 2), "utf8")
 }
 
-export async function getProperties(): Promise<Property[]> {
+/** Full records for the admin dashboard, including private location data. */
+export async function getAllProperties(): Promise<Property[]> {
   if (hasSupabase()) {
     const { data, error } = await getSupabase()
       .from("properties")
@@ -51,6 +52,20 @@ export async function getProperties(): Promise<Property[]> {
     return (data ?? []).map((row) => row.data as Property)
   }
   return readAll()
+}
+
+/**
+ * Public listing data. Never return exact coordinates or the free-text address
+ * from this function: it is used by every visitor-facing page, including the
+ * client components whose props are serialized into the RSC payload.
+ */
+export async function getProperties(): Promise<Property[]> {
+  const properties = await getAllProperties()
+  // Public site is rental-only for now: sale listings stay in the admin
+  // dashboard and never reach visitors.
+  return properties
+    .filter((property) => property.purpose === "rent")
+    .map(toPublicProperty)
 }
 
 export async function getStoredProperty(

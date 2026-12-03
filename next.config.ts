@@ -77,6 +77,13 @@ const nextConfig: NextConfig = {
             key: "x-forwarded-proto",
             value: "http",
           },
+          {
+            // Keep localhost and preview hosts local. Without the host guard
+            // Next's own `x-forwarded-proto: http` makes every local request
+            // proxy to production, which hides the build being tested.
+            type: "host",
+            value: "(?:www\\.)?iskantr\\.com",
+          },
         ],
       },
     ];

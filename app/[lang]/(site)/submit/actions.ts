@@ -17,6 +17,7 @@ const MAX_SUBMISSIONS_PER_HOUR = 5
 const PURPOSES: PurposeKey[] = ["rent", "sale"]
 const TYPES: PropertyTypeKey[] = [
   "apartment",
+  "room",
   "villa",
   "office",
   "land",
@@ -161,6 +162,12 @@ export async function submitListingAction(formData: FormData): Promise<void> {
       livingRooms: numberValue(formData, "livingRooms"),
       floor: floor ? numberValue(formData, "floor") : undefined,
       furnished: formData.get("furnished") !== null,
+      billsIncluded: text(formData, "billsIncluded") === "true",
+      audience: oneOf<"youth" | "girls" | "families" | "any">(
+        text(formData, "audience"),
+        ["youth", "girls", "families", "any"],
+        "any",
+      ),
       address: text(formData, "address"),
       advertiserNameAr: text(formData, "advertiserNameAr") || undefined,
       advertiserNameEn: text(formData, "advertiserNameEn") || undefined,

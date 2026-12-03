@@ -1,17 +1,13 @@
 "use client"
 
-import { Home, Building2, Plus, UserCog, LogIn } from "lucide-react"
+import { Home, Building2, Plus } from "lucide-react"
 import Link from "next/link"
 import type { Dictionary } from "@/lib/dictionaries/types"
 import type { Locale } from "@/lib/i18n"
-import { site } from "@/lib/site"
 import { useScrolledPast } from "@/lib/use-scrolled-past"
-import { LanguageSwitcher } from "./language-switcher"
-import { CurrencySwitcher } from "./currency-switcher"
 import { Logo } from "./logo"
 import { MobileNav } from "./mobile-nav"
 import { NavLink } from "./nav-link"
-import { WhatsAppIcon } from "./whatsapp-icon"
 
 export function SiteHeader({
   locale,
@@ -52,36 +48,13 @@ export function SiteHeader({
         </nav>
 
         <div className="flex items-center gap-2">
-          {/* One WhatsApp button for every breakpoint. Solid gold on phones,
-              where it is the only contact action in the bar; a quieter outline
-              on desktop, where the gold "add listing" button already owns the
-              accent colour. */}
-          <a
-            href={`https://wa.me/${site.phoneHref.replace(/[^0-9]/g, "")}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="grid size-10 shrink-0 place-items-center rounded-full bg-gold-400 text-ink-950 shadow-sm shadow-black/20 transition hover:bg-gold-300 lg:border lg:border-white/25 lg:bg-white/[0.08] lg:text-gold-300 lg:shadow-none lg:hover:border-gold-400/60 lg:hover:bg-white/[0.14]"
-            aria-label={dict.common.whatsapp}
-            title={dict.common.whatsapp}
-          >
-            <WhatsAppIcon className="size-5 lg:size-4.5" />
-          </a>
           <Link
             href={`/${locale}/submit`}
-            className="hidden items-center gap-1.5 rounded-full bg-gold-400 px-3.5 py-2 text-sm font-black text-ink-950 transition hover:brightness-105 md:inline-flex"
+            className="hidden items-center gap-2 rounded-full px-4 py-2 text-sm font-bold text-gold-400 transition hover:bg-white/[0.07] hover:text-gold-300 md:inline-flex"
           >
-            <Plus className="size-3.5" />
+            <Plus className="size-4" />
             {dict.nav.submit}
           </Link>
-          <Link
-            href={signedIn ? `/${locale}/account` : `/${locale}/login`}
-            className="hidden items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.06] px-3.5 py-2 text-sm font-black text-white transition hover:border-gold-400/50 hover:bg-white/10 lg:inline-flex"
-          >
-            {signedIn ? <UserCog className="size-3.5" /> : <LogIn className="size-3.5" />}
-            {signedIn ? dict.account.title : dict.account.signInTab}
-          </Link>
-          <CurrencySwitcher locale={locale} />
-          <LanguageSwitcher locale={locale} />
           <MobileNav locale={locale} dict={dict} signedIn={signedIn} />
         </div>
       </div>

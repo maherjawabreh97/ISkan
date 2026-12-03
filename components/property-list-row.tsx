@@ -84,7 +84,7 @@ export function PropertyListRow({
         <div className="absolute inset-0">
           <Image
             src={property.images[0]}
-            alt={name}
+            alt={`${name} — ${city}`}
             fill
             sizes="(min-width: 640px) 224px, 128px"
             className="object-cover transition duration-700 group-hover:scale-[1.06]"
@@ -92,9 +92,9 @@ export function PropertyListRow({
         </div>
 
         <span
-          className={`absolute start-2 top-2 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide  ${
+          className={`absolute start-2 top-2 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide shadow-sm ${
             property.purpose === "rent"
-              ? "bg-brand-400/90 text-white"
+              ? "bg-brand-600/95 text-white"
               : "bg-gold-400/95 text-ink-950"
           }`}
         >

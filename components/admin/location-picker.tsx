@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { Crosshair, Loader2, MapPin } from "lucide-react"
 
 /**
@@ -91,7 +91,7 @@ function PickerMap({
           pathOptions={{
             color: "#ffffff",
             weight: 3,
-            fillColor: "#147057",
+            fillColor: "#0b7075",
             fillOpacity: 1,
           }}
         />
@@ -225,17 +225,42 @@ export function LocationPicker({
 export function PropertyMap({
   lat,
   lng,
-  label,
+  locale,
   className = "",
 }: {
   lat: number
   lng: number
-  label?: string
+  locale: "ar" | "en"
   className?: string
 }) {
+  const containerRef = useRef<HTMLDivElement>(null)
+  const [shouldLoad, setShouldLoad] = useState(false)
   const [libs, setLibs] = useState<[LeafletModule, ReactLeaflet] | null>(null)
 
+  // The map is below the fold on phones. Do not download Leaflet until the
+  // visitor is close to it — scrolling and first paint stay light.
   useEffect(() => {
+    const element = containerRef.current
+    if (!element) return
+    if (!("IntersectionObserver" in window)) {
+      setShouldLoad(true)
+      return
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setShouldLoad(true)
+          observer.disconnect()
+        }
+      },
+      { rootMargin: "320px 0px" },
+    )
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [])
+
+  useEffect(() => {
+    if (!shouldLoad) return
     let cancelled = false
     loadLeaflet().then((loaded) => {
       if (!cancelled) setLibs(loaded)
@@ -243,25 +268,30 @@ export function PropertyMap({
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [shouldLoad])
 
   if (!libs) {
     return (
       <div
-        className={`h-64 rounded-2xl bg-sand-100 ring-1 ring-slate-200 ${className}`}
-      />
+        ref={containerRef}
+        className={`grid h-64 place-items-center rounded-2xl bg-sand-100 ring-1 ring-slate-200 ${className}`}
+      >
+        <span className="text-[11px] font-semibold text-slate-400">
+          {locale === "ar" ? "جارٍ تجهيز الخريطة…" : "Preparing the map…"}
+        </span>
+      </div>
     )
   }
 
   const [leaflet, reactLeaflet] = libs
-  const { MapContainer, TileLayer, CircleMarker, ZoomControl } = reactLeaflet
+  const { MapContainer, TileLayer, Circle, ZoomControl } = reactLeaflet
   void leaflet
 
   return (
     <div className={`overflow-hidden rounded-2xl ring-1 ring-slate-200 ${className}`}>
       <MapContainer
         center={[lat, lng]}
-        zoom={16}
+        zoom={12}
         scrollWheelZoom={false}
         zoomControl={false}
         className="h-64 w-full"
@@ -270,36 +300,19 @@ export function PropertyMap({
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
-        <CircleMarker
+        {/* A district-level area, never a house-level pin. */}
+        <Circle
           center={[lat, lng]}
-          radius={10}
+          radius={900}
           pathOptions={{
-            color: "#ffffff",
-            weight: 3,
-            fillColor: "#147057",
-            fillOpacity: 1,
+            color: "#0b7075",
+            weight: 2,
+            fillColor: "#0b7075",
+            fillOpacity: 0.12,
           }}
         />
         <ZoomControl position="bottomleft" />
       </MapContainer>
-      {label && (
-        <p className="border-t border-slate-200 bg-white px-4 py-2.5 text-[13px] font-semibold text-ink-700">
-          {label}
-        </p>
-      )}
-      <div className="flex items-center justify-between gap-3 border-t border-slate-200 bg-white px-4 py-2.5">
-        <p className="text-xs font-semibold text-slate-400" dir="ltr">
-          {lat.toFixed(5)}, {lng.toFixed(5)}
-        </p>
-        <a
-          href={`https://www.google.com/maps/search/?api=1&query=${lat},${lng}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-[13px] font-bold text-brand-700 underline underline-offset-2 transition hover:text-brand-800"
-        >
-          Google Maps
-        </a>
-      </div>
     </div>
   )
 }

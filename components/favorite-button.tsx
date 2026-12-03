@@ -1,5 +1,6 @@
 "use client"
 
+import { useEffect, useState } from "react"
 import { Heart } from "lucide-react"
 import { toast } from "sonner"
 import type { Dictionary } from "@/lib/dictionaries/types"
@@ -20,6 +21,13 @@ export function FavoriteButton({
 }) {
   const favorites = useFavorites()
   const active = favorites.includes(slug)
+  const [bump, setBump] = useState(false)
+
+  useEffect(() => {
+    if (!bump) return
+    const timer = window.setTimeout(() => setBump(false), 460)
+    return () => window.clearTimeout(timer)
+  }, [bump])
 
   return (
     <button
@@ -29,6 +37,7 @@ export function FavoriteButton({
         event.stopPropagation()
         const next = !active
         toggleFavorite(slug)
+        setBump(true)
         if (dict) {
           toast(
             next
@@ -48,13 +57,13 @@ export function FavoriteButton({
       } ${className} ${
         active
           ? "bg-red-500 text-white shadow-lg shadow-red-900/30"
-          : "bg-white/85 text-ink-900 hover:bg-white"
+          : "bg-white/90 text-ink-900 hover:bg-white"
       }`}
     >
       <Heart
         className={`${compact ? "size-3.5" : "size-4.5"} ${
           active ? "fill-current" : ""
-        }`}
+        } ${bump ? "animate-heart-pop" : ""}`}
       />
     </button>
   )

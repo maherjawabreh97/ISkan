@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react"
 import { useRouter } from "next/navigation"
 import { motion } from "motion/react"
-import { Heart, LayoutGrid, List, Map as MapIcon, RefreshCcw, Search, SearchX, X } from "lucide-react"
+import { Bell, Bookmark, Heart, LayoutGrid, List, Map as MapIcon, RefreshCcw, Search, SearchX, Trash2, X } from "lucide-react"
 import type { Dictionary } from "@/lib/dictionaries/types"
 import type { Locale } from "@/lib/i18n"
 import type { Property } from "@/lib/properties"
@@ -17,6 +17,15 @@ type View = "grid" | "list" | "map"
 
 /** Key used to remember the choice between visits. */
 const VIEW_STORAGE_KEY = "iskan:listings-view"
+const SAVED_SEARCHES_KEY = "iskan:saved-searches"
+const LAST_VISIT_KEY = "iskan:last-visit"
+
+type SavedSearch = {
+  id: string
+  label: string
+  query: string
+  createdAt: number
+}
 
 /**
  * The filter values, read on the server from the query string.
@@ -35,6 +44,10 @@ export interface ListingsFilters {
   minPrice?: string
   maxPrice?: string
   minBeds?: string
+  furnished?: string
+  bills?: string
+  people?: string
+  university?: string
   purpose?: string
   favorites?: string
   view?: string
@@ -55,11 +68,11 @@ export function ListingsView({
   const favorites = useFavorites()
 
   const initialTab = (): Tab => {
-    if (filters.purpose === "sale" || filters.purpose === "rent") {
-      return filters.purpose
+    if (filters.purpose === "rent") {
+      return "rent"
     }
     if (filters.favorites === "1") return "favorites"
-    return "all"
+    return "rent"
   }
 
   const [q, setQ] = useState(() => filters.q ?? "")
@@ -69,8 +82,16 @@ export function ListingsView({
   const [minPrice, setMinPrice] = useState(() => filters.minPrice ?? "")
   const [maxPrice, setMaxPrice] = useState(() => filters.maxPrice ?? "")
   const [minBeds, setMinBeds] = useState(() => filters.minBeds ?? "all")
+  const [furnished, setFurnished] = useState(() => filters.furnished ?? "all")
+  const [bills, setBills] = useState(() => filters.bills ?? "all")
+  const [people, setPeople] = useState(() => filters.people ?? "all")
+  const [university, setUniversity] = useState(() => filters.university ?? "all")
   const [tab, setTab] = useState<Tab>(initialTab)
   const [quickFilters, setQuickFilters] = useState<Set<string>>(() => new Set())
+  const [savedSearches, setSavedSearches] = useState<SavedSearch[]>([])
+  const [newListings, setNewListings] = useState(0)
+  const [showNewBanner, setShowNewBanner] = useState(true)
+  const [alertsEnabled, setAlertsEnabled] = useState(false)
 
   // The URL wins so a shared link always shows what the sender saw; otherwise
   // fall back to whatever this browser picked last time. Read lazily because
@@ -96,6 +117,134 @@ export function ListingsView({
     }
   }
 
+  const universityOptions = useMemo(() => {
+    const values = new Set<string>()
+    for (const property of allProperties) {
+      if (property.nearestUniversity) values.add(property.nearestUniversity)
+    }
+    return [...values].sort((a, b) => a.localeCompare(b))
+  }, [allProperties])
+
+  useEffect(() => {
+    try {
+      const stored = window.localStorage.getItem(SAVED_SEARCHES_KEY)
+      if (stored) {
+        const parsed = JSON.parse(stored) as SavedSearch[]
+        if (Array.isArray(parsed)) setSavedSearches(parsed.slice(0, 6))
+      }
+    } catch {
+      // Ignore corrupt or unavailable storage.
+    }
+    try {
+      const last = Number(window.localStorage.getItem(LAST_VISIT_KEY) || 0)
+      if (last > 0) {
+        const count = allProperties.filter(
+          (property) => new Date(property.dateAdded).getTime() > last,
+        ).length
+        setNewListings(count)
+      }
+      window.localStorage.setItem(LAST_VISIT_KEY, String(Date.now()))
+    } catch {
+      // Ignore unavailable storage.
+    }
+    try {
+      setAlertsEnabled(window.localStorage.getItem("iskan:alerts") === "1")
+    } catch {
+      // Ignore unavailable storage.
+    }
+  }, [allProperties])
+
+  useEffect(() => {
+    if (newListings <= 0 || !alertsEnabled) return
+    if (typeof window === "undefined" || !("Notification" in window)) return
+    if (Notification.permission !== "granted") return
+    try {
+      const lastNotified = Number(
+        window.localStorage.getItem("iskan:last-notified") || 0,
+      )
+      if (Date.now() - lastNotified < 864e5) return
+      new Notification(
+        locale === "ar" ? "إعلانات جديدة في إسكان" : "New listings on Iskan",
+        {
+          body:
+            locale === "ar"
+              ? `يوجد ${newListings} إعلان جديد منذ آخر زيارة.`
+              : `${newListings} new listing${newListings === 1 ? "" : "s"} since your last visit.`,
+          icon: "/iskan-icon.png",
+        },
+      )
+      window.localStorage.setItem("iskan:last-notified", String(Date.now()))
+    } catch {
+      // Notification support can be blocked by the browser.
+    }
+  }, [newListings, alertsEnabled, locale])
+
+  const enableAlerts = async () => {
+    if (typeof window === "undefined" || !("Notification" in window)) return
+    try {
+      const permission = await Notification.requestPermission()
+      if (permission === "granted") {
+        setAlertsEnabled(true)
+        window.localStorage.setItem("iskan:alerts", "1")
+      }
+    } catch {
+      // Permission prompts can be blocked; leave the state unchanged.
+    }
+  }
+
+  const currentSearchQuery = () => {
+    const params = new URLSearchParams()
+    if (q.trim()) params.set("q", q.trim())
+    if (city !== "all") params.set("city", city)
+    if (type !== "all") params.set("type", type)
+    if (sort !== "newest") params.set("sort", sort)
+    if (minPrice) params.set("minPrice", minPrice)
+    if (maxPrice) params.set("maxPrice", maxPrice)
+    if (minBeds !== "all") params.set("minBeds", minBeds)
+    if (furnished !== "all") params.set("furnished", furnished)
+    if (bills !== "all") params.set("bills", bills)
+    if (people !== "all") params.set("people", people)
+    if (university !== "all") params.set("university", university)
+    if (tab === "favorites") params.set("favorites", "1")
+    if (tab === "sale" || tab === "rent") params.set("purpose", tab)
+    return params.toString()
+  }
+
+  const saveSearch = () => {
+    const query = currentSearchQuery()
+    const parts = [
+      q.trim(),
+      city !== "all" ? dict.cities[city as keyof typeof dict.cities] : "",
+      type !== "all" ? dict.propertyTypes[type as keyof typeof dict.propertyTypes] : "",
+      university !== "all" ? university : "",
+    ].filter(Boolean)
+    const label =
+      parts.join(" · ") || (locale === "ar" ? "كل العقارات" : "All listings")
+    const item: SavedSearch = {
+      id: Date.now().toString(36),
+      label,
+      query,
+      createdAt: Date.now(),
+    }
+    const next = [item, ...savedSearches.filter((entry) => entry.query !== query)].slice(0, 6)
+    setSavedSearches(next)
+    try {
+      window.localStorage.setItem(SAVED_SEARCHES_KEY, JSON.stringify(next))
+    } catch {
+      // Ignore unavailable storage.
+    }
+  }
+
+  const removeSavedSearch = (id: string) => {
+    const next = savedSearches.filter((entry) => entry.id !== id)
+    setSavedSearches(next)
+    try {
+      window.localStorage.setItem(SAVED_SEARCHES_KEY, JSON.stringify(next))
+    } catch {
+      // Ignore unavailable storage.
+    }
+  }
+
   useEffect(() => {
     const timer = setTimeout(() => {
       const params = new URLSearchParams()
@@ -106,6 +255,10 @@ export function ListingsView({
       if (minPrice) params.set("minPrice", minPrice)
       if (maxPrice) params.set("maxPrice", maxPrice)
       if (minBeds !== "all") params.set("minBeds", minBeds)
+      if (furnished !== "all") params.set("furnished", furnished)
+      if (bills !== "all") params.set("bills", bills)
+      if (people !== "all") params.set("people", people)
+      if (university !== "all") params.set("university", university)
       if (tab === "favorites") params.set("favorites", "1")
       if (tab === "sale" || tab === "rent") params.set("purpose", tab)
       if (view === "list") params.set("view", "list")
@@ -123,7 +276,7 @@ export function ListingsView({
       router.replace(target, { scroll: false })
     }, 350)
     return () => clearTimeout(timer)
-  }, [q, city, type, sort, minPrice, maxPrice, minBeds, tab, view, router, locale])
+  }, [q, city, type, sort, minPrice, maxPrice, minBeds, furnished, bills, people, university, tab, view, router, locale])
 
   const filtered = useMemo(() => {
     const query = q.trim().toLowerCase()
@@ -140,7 +293,7 @@ export function ListingsView({
       list = list.filter((p) =>
         [...quickFilters].every((key) => {
           switch (key) {
-            case "citizenship": return p.citizenshipEligible === true
+
             case "installment": return p.installment === true
             case "underConstruction": return p.underConstruction === true
             case "readyToMove": return p.readyToMove === true
@@ -167,11 +320,26 @@ export function ListingsView({
         list = list.filter((p) => p.bedrooms >= beds)
       }
     }
+    if (furnished !== "all") {
+      list = list.filter((p) => (furnished === "yes" ? p.furnished === true : p.furnished === false))
+    }
+    if (bills !== "all") {
+      list = list.filter((p) => (bills === "yes" ? p.billsIncluded === true : p.billsIncluded === false))
+    }
+    if (people !== "all") {
+      const count = Number(people)
+      if (Number.isFinite(count) && count > 0) {
+        list = list.filter((p) => (p.peopleCount ?? 0) >= count)
+      }
+    }
+    if (university !== "all") {
+      list = list.filter((p) => p.nearestUniversity === university)
+    }
     if (query) {
       list = list.filter((p) =>
         [
           p.name[locale],
-          p.address[locale],
+          p.description[locale],
           dict.cities[p.city],
           dict.propertyTypes[p.type],
         ]
@@ -190,7 +358,7 @@ export function ListingsView({
           new Date(b.dateAdded).getTime() - new Date(a.dateAdded).getTime(),
       )
     return sorted
-  }, [allProperties, favorites, q, city, type, sort, minPrice, maxPrice, minBeds, tab, quickFilters, locale, dict])
+  }, [allProperties, favorites, q, city, type, sort, minPrice, maxPrice, minBeds, furnished, bills, people, university, tab, quickFilters, locale, dict])
 
   const counts = useMemo(() => {
     const byPurpose = (purpose: string) =>
@@ -209,7 +377,7 @@ export function ListingsView({
   const quickCounts = useMemo(() => {
     const c = (pred: (p: Property) => boolean) => allProperties.filter(pred).length
     return {
-      citizenship: c((p) => p.citizenshipEligible === true),
+
       installment: c((p) => p.installment === true),
       underConstruction: c((p) => p.underConstruction === true),
       readyToMove: c((p) => p.readyToMove === true),
@@ -222,7 +390,9 @@ export function ListingsView({
 
   const hasActive =
     Boolean(q) || city !== "all" || type !== "all" || tab !== "all" ||
-    Boolean(minPrice) || Boolean(maxPrice) || minBeds !== "all" || quickFilters.size > 0
+    Boolean(minPrice) || Boolean(maxPrice) || minBeds !== "all" ||
+    furnished !== "all" || bills !== "all" || people !== "all" ||
+    university !== "all" || quickFilters.size > 0
 
   const clearAll = () => {
     setQ("")
@@ -232,13 +402,17 @@ export function ListingsView({
     setMinPrice("")
     setMaxPrice("")
     setMinBeds("all")
+    setFurnished("all")
+    setBills("all")
+    setPeople("all")
+    setUniversity("all")
     setTab("all")
+    setQuickFilters(new Set())
     router.replace(`/${locale}/properties`, { scroll: false })
   }
 
   const tabs: { key: Tab; label: string; count: number }[] = [
     { key: "all", label: dict.common.all, count: counts.all },
-    { key: "sale", label: dict.common.forSale, count: counts.sale },
     { key: "rent", label: dict.common.forRent, count: counts.rent },
     { key: "favorites", label: dict.common.favorites, count: counts.favorites },
   ]
@@ -292,7 +466,6 @@ export function ListingsView({
         <div className="mt-3 flex flex-wrap gap-2">
           {(
             [
-              ["citizenship", dict.common.citizenshipEligibleShort, "emerald"],
               ["installment", dict.common.installment, "blue"],
               ["underConstruction", dict.common.underConstruction, "amber"],
               ["readyToMove", dict.common.readyToMove, "teal"],
@@ -465,8 +638,166 @@ export function ListingsView({
               <option value="price-desc">{dict.common.sortPriceDesc}</option>
             </select>
           </div>
+
+          <div>
+            <label className={labelCls} htmlFor="lv-furnished">
+              {locale === "ar" ? "مفروش" : "Furnished"}
+            </label>
+            <select
+              id="lv-furnished"
+              value={furnished}
+              onChange={(event) => setFurnished(event.target.value)}
+              className={inputCls}
+            >
+              <option value="all">{dict.common.all}</option>
+              <option value="yes">{locale === "ar" ? "مفروش" : "Furnished"}</option>
+              <option value="no">{locale === "ar" ? "غير مفروش" : "Unfurnished"}</option>
+            </select>
+          </div>
+
+          <div>
+            <label className={labelCls} htmlFor="lv-bills">
+              {locale === "ar" ? "شامل الفواتير" : "Bills included"}
+            </label>
+            <select
+              id="lv-bills"
+              value={bills}
+              onChange={(event) => setBills(event.target.value)}
+              className={inputCls}
+            >
+              <option value="all">{dict.common.all}</option>
+              <option value="yes">{locale === "ar" ? "نعم" : "Yes"}</option>
+              <option value="no">{locale === "ar" ? "لا" : "No"}</option>
+            </select>
+          </div>
+
+          <div>
+            <label className={labelCls} htmlFor="lv-people">
+              {locale === "ar" ? "عدد الأشخاص" : "People"}
+            </label>
+            <select
+              id="lv-people"
+              value={people}
+              onChange={(event) => setPeople(event.target.value)}
+              className={inputCls}
+            >
+              <option value="all">{dict.common.all}</option>
+              <option value="1">1+</option>
+              <option value="2">2+</option>
+              <option value="3">3+</option>
+              <option value="4">4+</option>
+            </select>
+          </div>
+
+          {universityOptions.length > 0 && (
+            <div>
+              <label className={labelCls} htmlFor="lv-university">
+                {locale === "ar" ? "قرب جامعة" : "Near university"}
+              </label>
+              <select
+                id="lv-university"
+                value={university}
+                onChange={(event) => setUniversity(event.target.value)}
+                className={inputCls}
+              >
+                <option value="all">{dict.common.all}</option>
+                {universityOptions.map((value) => (
+                  <option key={value} value={value}>
+                    {value}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+        </div>
+
+        <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4">
+          <button
+            type="button"
+            onClick={saveSearch}
+            className="inline-flex items-center gap-1.5 rounded-full bg-brand-600 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-brand-700"
+          >
+            <Bookmark className="size-3.5" />
+            {locale === "ar" ? "حفظ البحث" : "Save search"}
+          </button>
+          <button
+            type="button"
+            onClick={enableAlerts}
+            className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-bold transition ${
+              alertsEnabled
+                ? "bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200"
+                : "bg-sand-100 text-slate-700 ring-1 ring-slate-200 hover:bg-sand-50"
+            }`}
+          >
+            <Bell className="size-3.5" />
+            {alertsEnabled
+              ? locale === "ar"
+                ? "التنبيهات مفعّلة"
+                : "Alerts on"
+              : locale === "ar"
+                ? "تنبيه الإعلانات"
+                : "Enable alerts"}
+          </button>
+          {savedSearches.map((entry) => (
+            <span
+              key={entry.id}
+              className="inline-flex items-center gap-1 rounded-full bg-sand-100 py-1 pe-1 ps-3 text-xs font-bold text-slate-700 ring-1 ring-slate-200"
+            >
+              <button
+                type="button"
+                onClick={() =>
+                  router.push(
+                    `/${locale}/properties${entry.query ? `?${entry.query}` : ""}`,
+                  )
+                }
+                className="max-w-[12rem] truncate"
+                title={entry.label}
+              >
+                {entry.label}
+              </button>
+              <button
+                type="button"
+                onClick={() => removeSavedSearch(entry.id)}
+                className="rounded-full p-1 text-slate-400 transition hover:bg-white hover:text-rose-600"
+                aria-label={
+                  locale === "ar" ? "حذف البحث المحفوظ" : "Remove saved search"
+                }
+              >
+                <Trash2 className="size-3" />
+              </button>
+            </span>
+          ))}
+          {hasActive && (
+            <button
+              type="button"
+              onClick={clearAll}
+              className="inline-flex items-center gap-1 rounded-full px-3 py-2 text-xs font-bold text-slate-500 transition hover:bg-sand-100 hover:text-ink-900"
+            >
+              <RefreshCcw className="size-3.5" />
+              {locale === "ar" ? "مسح الفلاتر" : "Clear filters"}
+            </button>
+          )}
         </div>
       </div>
+
+      {newListings > 0 && showNewBanner && (
+        <div className="mt-4 flex items-center gap-3 rounded-2xl bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-900 ring-1 ring-emerald-200">
+          <Bell className="size-4 shrink-0" />
+          <p className="flex-1">
+            {locale === "ar"
+              ? `يوجد ${newListings} إعلان جديد منذ آخر زيارة.`
+              : `${newListings} new listing${newListings === 1 ? "" : "s"} since your last visit.`}
+          </p>
+          <button
+            type="button"
+            onClick={() => setShowNewBanner(false)}
+            className="rounded-full p-1 text-emerald-700 transition hover:bg-emerald-100"
+            aria-label={locale === "ar" ? "إخفاء" : "Dismiss"}
+          >
+            <X className="size-4" />
+          </button>
+        </div>
+      )}
 
       <div className="mt-8 flex items-center justify-between gap-3">
         <p className="text-sm font-bold text-slate-500">

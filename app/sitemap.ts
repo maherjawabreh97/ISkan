@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next"
 import { getProperties } from "@/lib/properties-store"
+import { seoDistricts, seoUniversities } from "@/lib/istanbul-seo"
 
 const BASE = "https://iskantr.com"
 
@@ -11,12 +12,12 @@ const BASE = "https://iskantr.com"
  * path at all into them.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  let slugs: string[] = []
+  let properties: Awaited<ReturnType<typeof getProperties>> = []
   try {
-    slugs = (await getProperties()).map((property) => property.slug)
+    properties = await getProperties()
   } catch {
     // A sitemap is a nice-to-have; never let it take the page down.
-    slugs = []
+    properties = []
   }
 
   const now = new Date()
@@ -31,12 +32,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/terms",
     "/about",
     "/contact",
-    "/buyer-guide",
-    "/citizenship",
-    "/sell",
-    "/match",
-    "/calculator",
-    "/market",
+    "/safety",
+    "/istanbul/rooms",
+    "/istanbul/apartments",
+    "/istanbul/student-housing",
+    "/guide",
   ]
   const entries: MetadataRoute.Sitemap = []
 
@@ -49,10 +49,26 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         priority: route === "" ? 1 : route === "/properties" ? 0.9 : 0.4,
       })
     }
-    for (const slug of slugs) {
+    for (const district of seoDistricts) {
       entries.push({
-        url: `${BASE}/${locale}/properties/${slug}`,
+        url: `${BASE}/${locale}/istanbul/${district.slug}`,
         lastModified: now,
+        changeFrequency: "weekly",
+        priority: 0.7,
+      })
+    }
+    for (const university of seoUniversities) {
+      entries.push({
+        url: `${BASE}/${locale}/universities/${university.slug}`,
+        lastModified: now,
+        changeFrequency: "weekly",
+        priority: 0.65,
+      })
+    }
+    for (const property of properties) {
+      entries.push({
+        url: `${BASE}/${locale}/properties/${property.slug}`,
+        lastModified: new Date(property.lastUpdated || property.dateAdded),
         changeFrequency: "weekly",
         priority: 0.7,
       })

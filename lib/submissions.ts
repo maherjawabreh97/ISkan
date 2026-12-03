@@ -24,6 +24,8 @@ export interface SubmissionInput {
   livingRooms: number
   floor?: number
   furnished: boolean
+  billsIncluded?: boolean
+  audience?: "youth" | "girls" | "families" | "any"
   address: string
   description: string
   // Optional advertiser identity for the published listing. Falls back to the

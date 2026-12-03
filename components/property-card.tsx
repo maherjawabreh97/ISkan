@@ -12,7 +12,6 @@ import { formatDisplayPrice } from "@/lib/currency"
 import { useAreaUnit, convertArea } from "@/lib/use-area-unit"
 import type { Property } from "@/lib/properties"
 import { FavoriteButton } from "@/components/favorite-button"
-import { toggleCompare, useCompare } from "@/lib/use-compare"
 import { PropertyCardGallery } from "@/components/property-card-gallery"
 import { WhatsAppIcon } from "@/components/whatsapp-icon"
 
@@ -40,7 +39,6 @@ export function PropertyCard({
 
   const [displayCurrency] = useCurrency()
   const [areaUnit] = useAreaUnit()
-  const comparing = useCompare().some((entry) => entry.slug === property.slug)
 
   // A listing counts as "new" for two weeks. Decided after mount so the server
   // and client never disagree about the current time.
@@ -86,20 +84,29 @@ export function PropertyCard({
       href={href}
       className={`card-raised group relative flex flex-col overflow-hidden rounded-2xl border border-slate-200/60 bg-white shadow-[0_2px_8px_-4px_rgba(6,13,22,0.08),0_8px_24px_-12px_rgba(6,13,22,0.12)] transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_8px_24px_-8px_rgba(6,13,22,0.18),0_20px_40px_-16px_rgba(6,13,22,0.2)] hover:border-brand-300/60 ${className}`}    >
       <div className="relative aspect-[4/3] overflow-hidden bg-slate-100">
-        <PropertyCardGallery images={property.images} alt={name} locale={locale} />
+        <PropertyCardGallery
+          images={property.images}
+          alt={`${name} — ${city}`}
+          locale={locale}
+        />
 
         <span className="pointer-events-none absolute start-2.5 top-2.5 flex flex-col items-start gap-1">
           <span
-            className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide  ${
+            className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide shadow-sm ${
               property.purpose === "rent"
-                ? "bg-brand-400/90 text-white"
+                ? "bg-brand-600/95 text-white"
                 : "bg-gold-400/95 text-ink-950"
             }`}
           >
             {purposeLabel}
           </span>
-          {isNew && (
-            <span className="rounded-full bg-rose-500/90 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-white ">
+          {property.status === "rented" && (
+            <span className="rounded-full bg-rose-600/95 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-white shadow-sm">
+              {locale === "ar" ? "تم التأجير" : "Rented"}
+            </span>
+          )}
+          {isNew && property.status !== "rented" && (
+            <span className="rounded-full bg-orange-500/95 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-white shadow-sm">
               {locale === "ar" ? "جديد" : "New"}
             </span>
           )}
@@ -206,38 +213,6 @@ export function PropertyCard({
                 {dict.common.whatsapp}
               </span>
             )}
-            <button
-              type="button"
-              onClick={(e) => {
-                e.preventDefault()
-                e.stopPropagation()
-                toggleCompare({
-                  slug: property.slug,
-                  name: property.name,
-                  image: property.images[0],
-                  price: property.price,
-                  currency: property.currency,
-                  purpose: property.purpose,
-                  city: property.city,
-                  area: property.area,
-                  bedrooms: property.bedrooms,
-                })
-              }}
-              aria-label={locale === "ar" ? "أضف للمقارنة" : "Add to compare"}
-              aria-pressed={comparing}
-              title={locale === "ar" ? "أضف للمقارنة" : "Add to compare"}
-              className={cn(
-                "grid size-8 place-items-center rounded-full ring-1 transition",
-                comparing
-                  ? "bg-brand-600 text-white ring-brand-600"
-                  : "bg-white/90 text-slate-500 ring-slate-200 hover:text-brand-700",
-              )}
-            >
-              <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2">
-                <rect x="3" y="3" width="7" height="18" rx="1" />
-                <rect x="14" y="3" width="7" height="18" rx="1" />
-              </svg>
-            </button>
             <FavoriteButton slug={property.slug} compact dict={dict} />
           </span>
         </div>

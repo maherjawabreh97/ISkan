@@ -1,24 +1,23 @@
 import { promises as fs } from "node:fs"
 import path from "node:path"
 import crypto from "node:crypto"
+import { stripImageMetadata } from "./image-metadata"
 import { getSupabase, hasSupabase, SUPABASE_BUCKET } from "./supabase"
 
 const UPLOAD_DIR = path.join(process.cwd(), "public", "uploads")
 
+// GIF and AVIF are deliberately not accepted: their containers are harder to
+// sanitize reliably, and a photo with hidden GPS data is not worth the risk.
 const ALLOWED_TYPES = new Set([
   "image/jpeg",
   "image/png",
   "image/webp",
-  "image/gif",
-  "image/avif",
 ])
 
 const EXTENSION_BY_TYPE: Record<string, string> = {
   "image/jpeg": ".jpg",
   "image/png": ".png",
   "image/webp": ".webp",
-  "image/gif": ".gif",
-  "image/avif": ".avif",
 }
 
 const MAX_SIZE = 8 * 1024 * 1024
@@ -95,7 +94,8 @@ async function validate(files: File[]): Promise<ValidatedFile[]> {
     const bytes = Buffer.from(await file.arrayBuffer())
     const type = sniffImageType(bytes)
     if (!type || !ALLOWED_TYPES.has(type)) continue
-    items.push({ bytes, type })
+    // Strip EXIF/GPS/XMP before the original URL becomes public.
+    items.push({ bytes: stripImageMetadata(bytes, type), type })
   }
   return items
 }

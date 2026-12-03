@@ -22,7 +22,7 @@ import { getCurrentUser } from "@/lib/auth"
 import { getAdminDict } from "@/lib/dictionaries/admin"
 import { formatPrice } from "@/lib/format"
 import { hasLocale, type Locale } from "@/lib/i18n"
-import { getProperties } from "@/lib/properties-store"
+import { getAllProperties } from "@/lib/properties-store"
 import { pendingSubmissionCount } from "@/lib/submissions-store"
 import { pendingTestimonialCount } from "@/lib/testimonials-store"
 import { getUsers } from "@/lib/users-store"
@@ -39,7 +39,7 @@ export default async function AdminDashboardPage({ params }: PageProps) {
   const t = getAdminDict(locale)
 
   const user = await getCurrentUser()
-  const properties = await getProperties()
+  const properties = await getAllProperties()
   const saleCount = properties.filter((p) => p.purpose === "sale").length
   const rentCount = properties.filter((p) => p.purpose === "rent").length
   const usersCount = user?.role === "admin" ? (await getUsers()).length : null

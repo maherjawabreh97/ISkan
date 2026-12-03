@@ -275,6 +275,40 @@ export function SubmitForm({
             </label>
           </div>
 
+          <div>
+            <label className={labelCls} htmlFor="sf-bills">
+              {t.billsIncluded}
+            </label>
+            <select
+              id="sf-bills"
+              name="billsIncluded"
+              defaultValue="false"
+              className={inputCls}
+            >
+              <option value="true">{dict.common.yes}</option>
+              <option value="false">{dict.common.no}</option>
+            </select>
+          </div>
+
+          <div>
+            <label className={labelCls} htmlFor="sf-audience">
+              {t.audience}
+            </label>
+            <select
+              id="sf-audience"
+              name="audience"
+              defaultValue=""
+              required
+              className={inputCls}
+            >
+              <option value="" disabled>
+                {t.audiencePlaceholder}
+              </option>
+              <option value="youth">{t.audienceMales}</option>
+              <option value="girls">{t.audienceFemales}</option>
+            </select>
+          </div>
+
           <div className="sm:col-span-2">
             <label className="flex cursor-pointer items-center gap-2.5 rounded-xl bg-sand-100 px-3.5 py-2.5 text-sm font-bold text-ink-900 ring-1 ring-slate-200">
               <input

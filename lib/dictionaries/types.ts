@@ -44,6 +44,7 @@ export type CityKey =
 
 export type PropertyTypeKey =
   | "apartment"
+  | "room"
   | "villa"
   | "office"
   | "land"
@@ -163,14 +164,13 @@ export interface Dictionary {
     savedToFavorites: string
     removedFromFavorites: string
     whatsapp: string
+    verifiedAdvertiser: string
   }
   sections: {
     featuredTitle: string
     featuredSubtitle: string
     browseTitle: string
     browseSubtitle: string
-    whyTitle: string
-    whySubtitle: string
     latestTitle: string
     latestSubtitle: string
     ctaTitle: string
@@ -201,16 +201,6 @@ export interface Dictionary {
     errorRate: string
     privacyNote: string
   }
-  why: {
-    oneTitle: string
-    oneDesc: string
-    twoTitle: string
-    twoDesc: string
-    threeTitle: string
-    threeDesc: string
-    fourTitle: string
-    fourDesc: string
-  }
   submit: {
     badge: string
     title: string
@@ -238,6 +228,11 @@ export interface Dictionary {
     livingRooms: string
     floor: string
     furnished: string
+    billsIncluded: string
+    audience: string
+    audienceMales: string
+    audienceFemales: string
+    audiencePlaceholder: string
     address: string
     addressPlaceholder: string
     advertiserSection: string

@@ -23,6 +23,29 @@ export interface Property {
   yearBuilt: number
   floor?: number
   floorLabel?: LocalizedString
+  elevator?: boolean
+  /** Listing lifecycle: active (default) or rented (kept for SEO/history). */
+  status?: "active" | "rented"
+  /** Public reference number (e.g. ISK-2026-001). */
+  referenceNo?: string
+  /** Last content update date (ISO). */
+  lastUpdated?: string
+  /** Rental-specific fields. */
+  billsIncluded?: boolean
+  billsIncludedItems?: Array<"electricity" | "water" | "gas" | "internet">
+  deposit?: number
+  commission?: number
+  contractDuration?: "monthly" | "6months" | "yearly"
+  availableFrom?: string
+  addressRegistration?: boolean
+  furnished?: boolean
+  furnishedItems?: LocalizedString
+  audience?: "youth" | "girls" | "families" | "any"
+  peopleCount?: number
+  nearestTransport?: LocalizedString
+  nearestUniversity?: string
+  transportMinutes?: number
+  universityMinutes?: number
   citizenshipEligible?: boolean
   /** Available on installment / payment plan. */
   installment?: boolean
@@ -68,6 +91,23 @@ export interface Property {
   }
 }
 
+/**
+ * Return a copy safe to send to the public site.
+ *
+ * Exact coordinates and the free-text address are private operational data:
+ * they are useful to the admin for verifying a listing, but publishing them
+ * lets anyone pinpoint a home (including an empty one). Public pages use the
+ * district centre from `lib/istanbul.ts` instead, and the address is released
+ * to a visitor only after a viewing is arranged.
+ */
+export function toPublicProperty(property: Property): Property {
+  return {
+    ...property,
+    address: { en: "", ar: "" },
+    location: undefined,
+  }
+}
+
 /** Normalize a phone/WhatsApp input into an international digits-only form (TR). */
 export function normalizePhone(raw: string): string {
   const digits = (raw || "").replace(/\D/g, "")
@@ -77,13 +117,6 @@ export function normalizePhone(raw: string): string {
   if (digits.length === 10) return "90" + digits
   return digits
 }
-export const defaultRentAdvertiser = {
-  name: { en: "Iskan Rentals", ar: "إسكان للإيجار" },
-  whatsapp: "+905432466309",
-  phone: "+905432466309",
-  email: "Iskanrealestatetr@gmail.com",
-}
-
 const maveraImages = Array.from(
   { length: 13 },
   (_, index) => `/properties/mavera-3/${String(index + 1).padStart(2, "0")}.jpg`,
@@ -148,6 +181,24 @@ export const properties: Property[] = [
     yearBuilt: 0,
     floor: 0,
     floorLabel: { en: "Ground floor (garden)", ar: "طابق حديقة" },
+    elevator: true,
+    status: "active",
+    referenceNo: "ISK-2026-002",
+    lastUpdated: "2026-10-09",
+    billsIncluded: false,
+    deposit: 70000,
+    commission: 0,
+    contractDuration: "yearly",
+    availableFrom: "2026-10-09",
+    addressRegistration: true,
+    furnished: true,
+    furnishedItems: { en: "Bed, wardrobe, kitchen, appliances", ar: "سرير، خزانة، مطبخ، أجهزة" },
+    audience: "families",
+    peopleCount: 4,
+    nearestTransport: { en: "Metrobus - 5 min walk", ar: "متروبوس - 5 دقائق مشي" },
+    nearestUniversity: "medipol",
+    transportMinutes: 5,
+    universityMinutes: 15,
     citizenshipEligible: false,
     city: "kayashehir",
     featured: false,

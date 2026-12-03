@@ -160,18 +160,6 @@ export function PropertyForm({
           <label className="flex cursor-pointer items-center gap-2.5 text-sm font-bold text-ink-900">
             <input
               type="checkbox"
-              name="citizenshipEligible"
-              defaultChecked={property?.citizenshipEligible ?? false}
-              className="size-4 accent-brand-600"
-            />
-            {t.form.citizenshipEligible}
-          </label>
-          <span className="text-xs font-semibold text-slate-400">
-            {t.form.citizenshipHint}
-          </span>
-          <label className="flex cursor-pointer items-center gap-2.5 text-sm font-bold text-ink-900">
-            <input
-              type="checkbox"
               name="featured"
               defaultChecked={property?.featured ?? false}
               className="size-4 accent-brand-600"
@@ -531,6 +519,182 @@ export function PropertyForm({
           lngPlaceholder="28.97840"
           labelPlaceholder={t.form.locationLabelPlaceholder}
         />
+      </Section>
+
+      <Section title={locale === "ar" ? "تفاصيل الإيجار" : "Rental details"}>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div>
+            <label className={labelCls} htmlFor="pf-status">
+              {locale === "ar" ? "الحالة" : "Status"}
+            </label>
+            <select id="pf-status" name="status" defaultValue={property?.status ?? "active"} className={inputCls}>
+              <option value="active">{locale === "ar" ? "نشط" : "Active"}</option>
+              <option value="rented">{locale === "ar" ? "تم التأجير" : "Rented"}</option>
+            </select>
+          </div>
+          <div>
+            <label className={labelCls} htmlFor="pf-referenceNo">
+              {locale === "ar" ? "رقم مرجعي" : "Reference no."}
+            </label>
+            <input id="pf-referenceNo" name="referenceNo" defaultValue={property?.referenceNo ?? ""} className={inputCls} />
+          </div>
+          <div>
+            <label className={labelCls} htmlFor="pf-lastUpdated">
+              {locale === "ar" ? "آخر تحديث" : "Last updated"}
+            </label>
+            <input id="pf-lastUpdated" name="lastUpdated" type="date" defaultValue={property?.lastUpdated ?? ""} className={inputCls} />
+          </div>
+          <div>
+            <label className={labelCls} htmlFor="pf-billsIncluded">
+              {locale === "ar" ? "الفواتير مشمولة" : "Bills included"}
+            </label>
+            <select id="pf-billsIncluded" name="billsIncluded" defaultValue={property?.billsIncluded ? "true" : "false"} className={inputCls}>
+              <option value="false">{locale === "ar" ? "لا" : "No"}</option>
+              <option value="true">{locale === "ar" ? "نعم" : "Yes"}</option>
+            </select>
+          </div>
+          <div className="sm:col-span-2 lg:col-span-3">
+            <span className={labelCls}>
+              {locale === "ar" ? "الفواتير المشمولة" : "Included bills"}
+            </span>
+            <div className="flex flex-wrap gap-4 rounded-xl bg-sand-100 px-3.5 py-2.5 ring-1 ring-slate-200">
+              {[
+                ["billsElectricity", "electricity", locale === "ar" ? "كهرباء" : "Electricity"],
+                ["billsWater", "water", locale === "ar" ? "ماء" : "Water"],
+                ["billsGas", "gas", locale === "ar" ? "غاز" : "Gas"],
+                ["billsInternet", "internet", locale === "ar" ? "إنترنت" : "Internet"],
+              ].map(([name, key, label]) => (
+                <label key={name} className="inline-flex items-center gap-2 text-xs font-bold text-slate-700">
+                  <input
+                    type="checkbox"
+                    name={name}
+                    defaultChecked={property?.billsIncludedItems?.includes(
+                      key as "electricity" | "water" | "gas" | "internet",
+                    )}
+                    className="size-4 rounded border-slate-300 text-brand-600"
+                  />
+                  {label}
+                </label>
+              ))}
+            </div>
+          </div>
+          <div>
+            <label className={labelCls} htmlFor="pf-deposit">
+              {locale === "ar" ? "الوديعة" : "Deposit"}
+            </label>
+            <input id="pf-deposit" name="deposit" type="number" defaultValue={property?.deposit ?? ""} className={inputCls} />
+          </div>
+          <div>
+            <label className={labelCls} htmlFor="pf-commission">
+              {locale === "ar" ? "العمولة" : "Commission"}
+            </label>
+            <input id="pf-commission" name="commission" type="number" defaultValue={property?.commission ?? ""} className={inputCls} />
+          </div>
+          <div>
+            <label className={labelCls} htmlFor="pf-contractDuration">
+              {locale === "ar" ? "مدة العقد" : "Contract duration"}
+            </label>
+            <select id="pf-contractDuration" name="contractDuration" defaultValue={property?.contractDuration ?? "monthly"} className={inputCls}>
+              <option value="monthly">{locale === "ar" ? "شهري" : "Monthly"}</option>
+              <option value="6months">{locale === "ar" ? "6 أشهر" : "6 months"}</option>
+              <option value="yearly">{locale === "ar" ? "سنوي" : "Yearly"}</option>
+            </select>
+          </div>
+          <div>
+            <label className={labelCls} htmlFor="pf-availableFrom">
+              {locale === "ar" ? "تاريخ التوفر" : "Available from"}
+            </label>
+            <input id="pf-availableFrom" name="availableFrom" type="date" defaultValue={property?.availableFrom ?? ""} className={inputCls} />
+          </div>
+          <div>
+            <label className={labelCls} htmlFor="pf-addressRegistration">
+              {locale === "ar" ? "تسجيل عنوان (Adres Kaydı)" : "Address registration"}
+            </label>
+            <select id="pf-addressRegistration" name="addressRegistration" defaultValue={property?.addressRegistration ? "true" : "false"} className={inputCls}>
+              <option value="false">{locale === "ar" ? "لا" : "No"}</option>
+              <option value="true">{locale === "ar" ? "نعم" : "Yes"}</option>
+            </select>
+          </div>
+          <div>
+            <label className={labelCls} htmlFor="pf-furnished">
+              {locale === "ar" ? "مفروش" : "Furnished"}
+            </label>
+            <select id="pf-furnished" name="furnished" defaultValue={property?.furnished ? "true" : "false"} className={inputCls}>
+              <option value="false">{locale === "ar" ? "لا" : "No"}</option>
+              <option value="true">{locale === "ar" ? "نعم" : "Yes"}</option>
+            </select>
+          </div>
+          <div>
+            <label className={labelCls} htmlFor="pf-audience">
+              {locale === "ar" ? "السكن مخصص لـ" : "Housing for"}
+            </label>
+            <select id="pf-audience" name="audience" defaultValue={property?.audience ?? "any"} className={inputCls}>
+              <option value="any">{locale === "ar" ? "الجميع" : "Any"}</option>
+              <option value="youth">{locale === "ar" ? "ذكور" : "Males"}</option>
+              <option value="girls">{locale === "ar" ? "إناث" : "Females"}</option>
+              <option value="families">{locale === "ar" ? "عائلات" : "Families"}</option>
+            </select>
+          </div>
+          <div>
+            <label className={labelCls} htmlFor="pf-peopleCount">
+              {locale === "ar" ? "عدد الأشخاص" : "People count"}
+            </label>
+            <input id="pf-peopleCount" name="peopleCount" type="number" defaultValue={property?.peopleCount ?? ""} className={inputCls} />
+          </div>
+          <div>
+            <label className={labelCls} htmlFor="pf-transportMinutes">
+              {locale === "ar" ? "دقائق إلى المواصلات" : "Transport minutes"}
+            </label>
+            <input id="pf-transportMinutes" name="transportMinutes" type="number" defaultValue={property?.transportMinutes ?? ""} className={inputCls} />
+          </div>
+          <div>
+            <label className={labelCls} htmlFor="pf-universityMinutes">
+              {locale === "ar" ? "دقائق إلى الجامعة" : "University minutes"}
+            </label>
+            <input id="pf-universityMinutes" name="universityMinutes" type="number" defaultValue={property?.universityMinutes ?? ""} className={inputCls} />
+          </div>
+          <div>
+            <label className={labelCls} htmlFor="pf-elevator">
+              {locale === "ar" ? "مصعد" : "Elevator"}
+            </label>
+            <select id="pf-elevator" name="elevator" defaultValue={property?.elevator ? "true" : "false"} className={inputCls}>
+              <option value="false">{locale === "ar" ? "لا" : "No"}</option>
+              <option value="true">{locale === "ar" ? "نعم" : "Yes"}</option>
+            </select>
+          </div>
+        </div>
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <div>
+            <label className={labelCls} htmlFor="pf-nearestTransportAr">
+              {locale === "ar" ? "أقرب مواصلات (AR)" : "Nearest transport (AR)"}
+            </label>
+            <input id="pf-nearestTransportAr" name="nearestTransportAr" defaultValue={property?.nearestTransport?.ar ?? ""} className={inputCls} />
+          </div>
+          <div>
+            <label className={labelCls} htmlFor="pf-nearestTransportEn">
+              {locale === "ar" ? "أقرب مواصلات (EN)" : "Nearest transport (EN)"}
+            </label>
+            <input id="pf-nearestTransportEn" name="nearestTransportEn" defaultValue={property?.nearestTransport?.en ?? ""} className={inputCls} />
+          </div>
+          <div>
+            <label className={labelCls} htmlFor="pf-nearestUniversity">
+              {locale === "ar" ? "أقرب جامعة" : "Nearest university"}
+            </label>
+            <input id="pf-nearestUniversity" name="nearestUniversity" defaultValue={property?.nearestUniversity ?? ""} className={inputCls} />
+          </div>
+          <div>
+            <label className={labelCls} htmlFor="pf-furnishedItemsAr">
+              {locale === "ar" ? "محتويات الغرفة (AR)" : "Room contents (AR)"}
+            </label>
+            <textarea id="pf-furnishedItemsAr" name="furnishedItemsAr" rows={2} defaultValue={property?.furnishedItems?.ar ?? ""} className={inputCls} />
+          </div>
+          <div>
+            <label className={labelCls} htmlFor="pf-furnishedItemsEn">
+              {locale === "ar" ? "محتويات الغرفة (EN)" : "Room contents (EN)"}
+            </label>
+            <textarea id="pf-furnishedItemsEn" name="furnishedItemsEn" rows={2} defaultValue={property?.furnishedItems?.en ?? ""} className={inputCls} />
+          </div>
+        </div>
       </Section>
 
       <Section title={t.form.amenitiesSection}>

@@ -4,6 +4,8 @@ import { headers } from "next/headers"
 import type { Metadata } from "next"
 import { Analytics } from "@/components/analytics"
 import { AppToaster } from "@/components/app-toaster"
+import { CrossLinkSideTab } from "@/components/cross-link-side-tab"
+import { FloatingWhatsApp } from "@/components/floating-whatsapp"
 import {
   directionOf,
   hasLocale,
@@ -30,49 +32,40 @@ export async function generateMetadata({
   const dict = await getDictionary(locale)
   const isAr = locale === "ar"
 
-  const title = isAr
-    ? "إسكان — عقارات للبيع وإيجار في إسطنبول | شقق، فلل، مكاتب"
-    : "Iskan — Real Estate for Sale & Rent in Istanbul | Apartments, Villas, Offices"
+  const title = dict.meta.homeTitle
 
-  const description = isAr
-    ? "اكتشف أفضل العقارات في إسطنبول — شقق، فلل، بنتهاوس، مكاتب وأراضي للبيع والإيجار. أسعار شفافة، إدراجات موثقة، استشارات عقارية احترافية. مكتب إسكان العقاري."
-    : "Discover premium real estate in Istanbul — apartments, villas, penthouses, offices and land for sale and rent. Transparent pricing, verified listings, professional real estate consultancy. Iskan Real Estate."
+  const description = dict.meta.homeDescription
 
   const keywords = isAr
     ? [
-        "عقارات إسطنبول",
-        "شقق للبيع إسطنبول",
-        "فلل إسطنبول",
-        "بنتهاوس إسطنبول",
-        "مكاتب إسطنبول",
-        "أراضي إسطنبول",
+        "سكنات في اسطنبول",
+        "اجار غرفة في اسطنبول",
+        "شقق للايجار في اسطنبول",
+        "سكن طلابي في اسطنبول",
         "إيجار شقق إسطنبول",
-        "عقارات تركيا",
-        "شراء عقار إسطنبول",
+        "شقق للإيجار إسطنبول",
+        "غرف للإيجار إسطنبول",
+        "سكنات للطلاب إسطنبول",
+        "عقارات إسطنبول",
         "مكتب عقاري إسطنبول",
         "عقارات باشاكشهر",
         "عقارات كاياشهر",
-        "استثمار عقاري إسطنبول",
-        "جنسية تركية عقار",
+        "عقارات بيليك دوزو",
         "استشارات عقارية",
       ]
     : [
-        "real estate Istanbul",
-        "apartments for sale Istanbul",
-        "villas Istanbul",
-        "penthouses Istanbul",
-        "offices Istanbul",
-        "land for sale Istanbul",
+        "housing in Istanbul",
+        "rent a room in Istanbul",
+        "apartments for rent in Istanbul",
+        "student housing Istanbul",
         "rent apartment Istanbul",
-        "property Turkey",
-        "buy property Istanbul",
+        "rooms for rent Istanbul",
+        "Istanbul rental properties",
         "real estate agency Istanbul",
-        "Istanbul property investment",
-        "Turkish citizenship by investment",
         "Basaksehir real estate",
         "Kayashehir properties",
-        "Istanbul apartments sale",
-        "rental properties Istanbul",
+        "Beylikduzu rentals",
+        "Istanbul property rental",
       ]
 
   return {
@@ -164,13 +157,14 @@ export default async function RootLayout({
           dangerouslySetInnerHTML={{
             __html: JSON.stringify({
               "@context": "https://schema.org",
-              "@type": "RealEstateAgent",
+              "@type": ["RealEstateAgent", "LocalBusiness"],
               name: "Iskan Real Estate",
               url: "https://iskantr.com",
               logo: "https://iskantr.com/iskan-icon.png",
               description: locale === "ar"
-                ? "مكتب إسكان العقاري — عقارات للبيع وإيجار في إسطنبول"
-                : "Iskan Real Estate — properties for sale and rent in Istanbul",
+                ? "إسكان — سكنات وشقق وغرف للإيجار في إسطنبول للطلاب والعائلات"
+                : "Iskan — housing, apartments and rooms for rent in Istanbul for students and families",
+              priceRange: "₺₺",
               address: {
                 "@type": "PostalAddress",
                 addressLocality: "Istanbul",
@@ -190,6 +184,25 @@ export default async function RootLayout({
       <body className="flex min-h-dvh flex-col bg-sand-50 font-sans text-ink-900 antialiased">
         {children}
         <AppToaster />
+        <CrossLinkSideTab locale={locale} />
+        <FloatingWhatsApp />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "WebSite",
+              name: "Iskan",
+              url: "https://iskantr.com",
+              inLanguage: [locale === "ar" ? "ar-TR" : "en-US"],
+              potentialAction: {
+                "@type": "SearchAction",
+                target: `https://iskantr.com/${locale}/properties?q={search_term_string}`,
+                "query-input": "required name=search_term_string",
+              },
+            }),
+          }}
+        />
       </body>
     </html>
   )

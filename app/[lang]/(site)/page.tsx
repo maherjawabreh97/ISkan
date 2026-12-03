@@ -5,15 +5,20 @@ import { notFound } from "next/navigation"
 import {
   ArrowUpRight,
   Award,
-  BadgeDollarSign,
+  Bath,
+  BedDouble,
+  BedSingle,
   Briefcase,
   Building2,
-  Headphones,
   Home as HomeIcon,
   Hotel,
+  KeyRound,
   Map,
   MapPin,
+  MessageCircle,
   Plus,
+  Ruler,
+  SearchCheck,
   Send,
   ShieldCheck,
   Users,
@@ -25,6 +30,7 @@ import { SearchBox } from "@/components/search-box"
 import { Reveal } from "@/components/reveal"
 import { HeroParallax } from "@/components/hero-parallax"
 import { Counter } from "@/components/counter"
+import { ListingTicker } from "@/components/listing-ticker"
 import type { PropertyTypeKey } from "@/lib/dictionaries/types"
 import { getDictionary, hasLocale, type Locale } from "@/lib/i18n"
 import { getProperties } from "@/lib/properties-store"
@@ -33,11 +39,28 @@ import { WhatsAppIcon } from "@/components/whatsapp-icon"
 
 export const dynamic = "force-dynamic"
 
-const heroImage =
-  "https://images.unsplash.com/photo-1772436938086-0b3224b69483?auto=format&fit=crop&w=2600&q=80"
+/*
+ * Three real Istanbul frames, rotated on desktop only. The first one is the
+ * LCP image; the others are loaded lazily so a phone never pays for them.
+ */
+const heroImages = [
+  {
+    src: "https://images.unsplash.com/photo-1772436938086-0b3224b69483?auto=format&fit=crop&w=2600&q=80",
+    alt: "",
+  },
+  {
+    src: "https://images.unsplash.com/photo-1524231757912-21f4fe3a7200?auto=format&fit=crop&w=2600&q=80",
+    alt: "",
+  },
+  {
+    src: "https://images.unsplash.com/photo-1558642084-fd07fae5282e?auto=format&fit=crop&w=2600&q=80",
+    alt: "",
+  },
+]
 
 const typeIcons: Record<PropertyTypeKey, typeof Building2> = {
   apartment: Building2,
+  room: BedSingle,
   villa: HomeIcon,
   office: Briefcase,
   land: Map,
@@ -48,20 +71,34 @@ function SectionHead({
   title,
   subtitle,
   children,
+  tone = "light",
 }: {
   title: string
   subtitle?: string
   children?: ReactNode
+  tone?: "light" | "dark"
 }) {
+  const dark = tone === "dark"
+
   return (
     <div className="flex flex-wrap items-end justify-between gap-5">
       <div className="max-w-2xl">
-        <span className="block h-px w-7 bg-gold-500" />
-        <h2 className="mt-4 font-heading text-xl font-bold leading-tight text-ink-900 sm:text-[1.6rem]">
+        <span className={`block h-px w-7 ${dark ? "bg-gold-400" : "bg-gold-500"}`} />
+        <h2
+          className={`mt-4 font-heading text-xl font-bold leading-tight sm:text-[1.6rem] ${
+            dark ? "text-white" : "text-ink-900"
+          }`}
+        >
           {title}
         </h2>
         {subtitle && (
-          <p className="mt-2 text-[15px] leading-7 text-slate-500">{subtitle}</p>
+          <p
+            className={`mt-2 text-[15px] leading-7 ${
+              dark ? "text-white/60" : "text-slate-500"
+            }`}
+          >
+            {subtitle}
+          </p>
         )}
       </div>
       {children}
@@ -115,20 +152,16 @@ export default async function HomePage({
 
   const faqs = locale === "ar"
     ? [
-        { q: "كيف أشتري عقاراً في إسطنبول؟", a: "ابدأ بتحديد ميزانيتك والمنطقة المفضلة، ثم تواصل مع مستشارنا العقاري. نرافقك في اختيار العقار، ومراجعة العقد، ونقل الملكية (التابو) حتى تسليم المفاتيح." },
-        { q: "هل يمكن للأجانب شراء عقار في تركيا؟", a: "نعم، يمكن للمواطنين الأجانب شراء عقارات في تركيا (باستثناء مناطق عسكرية محددة). نحن نساعدك في جميع الإجراءات القانونية." },
-        { q: "ما هو الحد الأدنى لشراء عقار للحصول على الجنسية التركية؟", a: "الحد الأدنى currently 400,000 دولار أمريكي (مع تعهد بعدم البيع لمدة 3 سنوات). نحن نرشدك إلى العقارات المؤهلة." },
-        { q: "ما هي أفضل مناطق إسطنبول للاستثمار؟", a: "باشاكشهر، بيليك دوزو، بهجة شهير، شيشلي، كاياشهر، ساريير، أوسكودار، الفاتح — كل منطقة تناسب هدفاً مختلفاً (سكن عائلي، عائد إيجاري، plus-value)." },
-        { q: "هل تقدمون خدمة ما بعد البيع؟", a: "نعم: إدارة الأملاك، تأجير، صيانة، ومتابعة الإقامة/الجنسية." },
-        { q: "كيف أتحقق من ملكية العقار (Tapu)؟", a: "نقوم بفحص سند الملكية (Tapu) وسجلات التقييم (Ekspertiz) قبل أي عقد، لضمان خلو العقار من القيود." },
+        { q: "أين أجد سكنات في اسطنبول؟", a: "تصفح صفحة العقارات، ثم فلتر حسب السعر، المساحة، عدد الغرف والحي. يمكنك أيضاً التواصل مع مستشارنا لاقتراح سكنات في اسطنبول تناسب ميزانيتك." },
+        { q: "كم سعر اجار غرفة في اسطنبول؟", a: "يعتمد السعر على الحي، المساحة، التأثيث والقرب من وسائل النقل/الجامعات. عادةً تبدأ أسعار اجار غرفة في اسطنبول من مبالغ متوسطة وتزيد في الأحياء المركزية." },
+        { q: "هل توجد شقق للايجار في اسطنبول للطلاب؟", a: "نعم، نوفر شقق للايجار في اسطنبول وسكنات طلابية قرب الجامعات، مع إدراجات موثقة وأسعار شفافة." },
+        { q: "ما المستندات المطلوبة لاستئجار شقة في اسطنبول؟", a: "عادة: جواز سفر/إقامة، عقد إيجار، ودفعة أولى (إيجار + depozito). نساعدك في مراجعة العقد وتجنب الاحتيال." },
       ]
     : [
-        { q: "How do I buy property in Istanbul?", a: "Start by defining your budget and preferred area, then contact our consultant. We accompany you through selection, contract review, title deed (Tapu) transfer and key handover." },
-        { q: "Can foreigners buy property in Turkey?", a: "Yes — foreign nationals can buy real estate in Turkey (excluding certain military zones). We assist with all legal procedures." },
-        { q: "What is the minimum investment for Turkish citizenship?", a: "Currently USD 400,000 (with a 3-year no-sale commitment). We guide you to eligible properties." },
-        { q: "Best areas in Istanbul for investment?", a: "Basaksehir, Beylikduzu, Bahcesehir, Sisli, Kayashehir, Sariyer, Uskudar, Fatih — each fits a different goal (family living, rental yield, capital appreciation)." },
-        { q: "Do you offer after-sale service?", a: "Yes: property management, rental, maintenance, and residence/citizenship follow-up." },
-        { q: "How do I verify ownership (Tapu)?", a: "We check the title deed (Tapu) and valuation records (Ekspertiz) before any contract, ensuring the property is free of encumbrances." },
+        { q: "Where can I find housing in Istanbul?", a: "Browse the properties page, then filter by price, area, rooms and district. You can also contact our consultant for housing in Istanbul that fits your budget." },
+        { q: "How much is rent for a room in Istanbul?", a: "It depends on the district, size, furnishing and proximity to transport/universities. Room rents in Istanbul usually start at mid-range prices and increase in central districts." },
+        { q: "Are there apartments for rent in Istanbul for students?", a: "Yes — we offer apartments for rent in Istanbul and student housing near universities, with verified listings and transparent pricing." },
+        { q: "What documents are needed to rent an apartment in Istanbul?", a: "Typically: passport/residence permit, rental contract, and an upfront payment (rent + deposit). We help review contracts and avoid fraud." },
       ]
 
   const faqJsonLd = {
@@ -148,19 +181,13 @@ export default async function HomePage({
     { value: 5000, suffix: "+", label: dict.hero.statCustomers, icon: Users },
   ]
 
-  const reasons = [
-    { icon: ShieldCheck, title: dict.why.oneTitle, desc: dict.why.oneDesc },
-    { icon: Award, title: dict.why.twoTitle, desc: dict.why.twoDesc },
-    { icon: BadgeDollarSign, title: dict.why.threeTitle, desc: dict.why.threeDesc },
-    { icon: Headphones, title: dict.why.fourTitle, desc: dict.why.fourDesc },
-  ]
-
   return (
     <>
       {/* ============================== HERO ============================== */}
       <section className="relative overflow-hidden bg-ink-950 text-white">
-        <HeroParallax src={heroImage} alt="" />
-        <div className="absolute inset-0 bg-gradient-to-br from-ink-950/95 via-ink-950/85 to-brand-900/85" />
+        <HeroParallax images={heroImages} />
+        <div className="absolute inset-0 bg-gradient-to-br from-ink-950/96 via-ink-950/82 to-brand-900/78" />
+        <div className="hero-glow absolute inset-0" />
         {/* Subtle grain overlay for texture */}
         <div className="grain absolute inset-0" />
 
@@ -220,8 +247,14 @@ export default async function HomePage({
         </div>
       </section>
 
+      <ListingTicker
+        properties={byNewest.slice(0, 5)}
+        locale={locale}
+        dict={dict}
+      />
+
       {/* ============================== CATEGORIES ============================== */}
-      <section className="bg-gradient-to-b from-white to-sand-50 py-10 lg:py-12">
+      <section className="bg-white py-10 lg:py-12">
         <div className="mx-auto max-w-6xl px-5 sm:px-8">
           <SectionHead
             title={dict.sections.browseTitle}
@@ -250,7 +283,7 @@ export default async function HomePage({
                       <h3 className="truncate font-heading text-base font-bold text-ink-900 transition group-hover:text-brand-700">
                         {dict.propertyTypes[key]}
                       </h3>
-                      <p className="mt-0.5 text-xs font-medium text-slate-400">
+                      <p className="mt-0.5 text-xs font-medium text-slate-600">
                         {count} {dict.common.properties}
                       </p>
                     </div>
@@ -264,42 +297,8 @@ export default async function HomePage({
         </div>
       </section>
 
-      {/* ========================== INVESTMENT OPPORTUNITIES ========================== */}
-      <section className="bg-white py-10 lg:py-12">
-        <div className="mx-auto max-w-6xl px-5 sm:px-8">
-          <SectionHead
-            title={locale === "ar" ? "فرص استثمارية" : "Investment opportunities"}
-            subtitle={
-              locale === "ar"
-                ? "عقارات مؤهلة للجنسية، بالتقسيط، وقيد الإنشاء."
-                : "Properties eligible for citizenship, installment plans, and under construction."
-            }
-          />
-          <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {properties
-              .filter((p) => p.citizenshipEligible || p.installment || p.underConstruction)
-              .slice(0, 4)
-              .map((property, index) => (
-                <Reveal key={property.slug} delay={index * 0.05} className="h-full">
-                  <PropertyCard
-                    property={property}
-                    locale={locale}
-                    dict={dict}
-                    className="h-full"
-                  />
-                </Reveal>
-              ))}
-          </div>
-          {properties.filter((p) => p.citizenshipEligible || p.installment || p.underConstruction).length === 0 && (
-            <p className="mt-4 text-center text-sm text-slate-500">
-              {locale === "ar" ? "لا توجد فرص حالياً." : "No opportunities at the moment."}
-            </p>
-          )}
-        </div>
-      </section>
-
       {/* ========================== FEATURED ========================== */}
-      <section className="bg-gradient-to-b from-sand-50 to-white py-10 lg:py-12">
+      <section className="bg-sand-50 py-10 lg:py-12">
         <div className="mx-auto max-w-6xl px-5 sm:px-8">
           <SectionHead
             title={dict.sections.featuredTitle}
@@ -337,26 +336,52 @@ export default async function HomePage({
                     {locale === "ar" ? "عرض مميز" : "Featured"}
                   </span>
                 </div>
-                <div className="flex flex-col justify-center gap-4 p-6 sm:p-8 lg:p-10">
-                  <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-gold-300">
-                    {dict.cities[featured[0].city]}
-                  </p>
-                  <h3 className="font-heading text-xl font-bold leading-tight sm:text-2xl">
+                <div className="flex min-w-0 flex-col justify-center gap-5 p-6 sm:p-8 lg:p-10">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.08] px-3 py-1 text-[11px] font-bold text-white/80 ring-1 ring-white/10">
+                      <MapPin className="size-3.5 shrink-0 text-gold-300" />
+                      {dict.cities[featured[0].city]}
+                    </span>
+                  </div>
+
+                  <h3 className="line-clamp-2 font-heading text-2xl font-bold leading-[1.35] text-white sm:text-[1.75rem]">
                     {featured[0].name[locale]}
                   </h3>
-                  <p className="text-3xl font-bold text-gold-300">
-                    <PriceDisplay value={featured[0].price} currency={featured[0].currency} />
+
+                  <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 rounded-2xl border border-white/10 bg-white/[0.06] px-4 py-3">
+                    <span className="font-heading text-2xl font-bold leading-none text-gold-300 sm:text-3xl">
+                      <PriceDisplay value={featured[0].price} currency={featured[0].currency} />
+                    </span>
                     {featured[0].pricePerMonth ? (
-                      <span className="ms-1.5 text-sm font-medium text-white/60">
+                      <span className="text-sm font-medium text-white/60">
                         {dict.common.perMonth}
                       </span>
                     ) : null}
-                  </p>
-                  <p className="line-clamp-3 text-sm leading-7 text-white/70">
-                    {featured[0].description[locale]}
-                  </p>
-                  <span className="mt-2 inline-flex w-fit items-center gap-2 rounded-full bg-gold-400 px-6 py-3 text-sm font-bold text-ink-950 transition group-hover:bg-gold-300">
-                    {dict.common.viewAll}
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-white/10 pt-4 text-xs font-semibold text-white/70">
+                    {featured[0].bedrooms > 0 && (
+                      <span className="inline-flex items-center gap-1.5">
+                        <BedDouble className="size-3.5 shrink-0 text-gold-300" />
+                        {featured[0].bedrooms} {dict.common.beds}
+                      </span>
+                    )}
+                    {featured[0].bathrooms > 0 && (
+                      <span className="inline-flex items-center gap-1.5">
+                        <Bath className="size-3.5 shrink-0 text-gold-300" />
+                        {featured[0].bathrooms} {dict.common.baths}
+                      </span>
+                    )}
+                    {featured[0].area > 0 && (
+                      <span className="inline-flex items-center gap-1.5">
+                        <Ruler className="size-3.5 shrink-0 text-gold-300" />
+                        {featured[0].area} {dict.common.sqm}
+                      </span>
+                    )}
+                  </div>
+
+                  <span className="mt-1 inline-flex items-center gap-1.5 text-sm font-bold text-gold-300 transition group-hover:gap-2.5">
+                    {locale === "ar" ? "عرض تفاصيل العقار" : "View property details"}
                     <ArrowUpRight className="size-4 rtl:-scale-x-100" />
                   </span>
                 </div>
@@ -381,7 +406,7 @@ export default async function HomePage({
 
       {/* ========================== LATEST ========================== */}
       {latest.length > 0 && (
-      <section className="bg-gradient-to-b from-white to-sand-50 py-10 lg:py-12">
+      <section className="bg-white py-10 lg:py-12">
         <div className="mx-auto max-w-6xl px-5 sm:px-8">
           <SectionHead
             title={dict.sections.latestTitle}
@@ -412,93 +437,78 @@ export default async function HomePage({
       </section>
       )}
 
-      {/* ========================== TRUST ========================== */}
-      <section className="bg-ink-950 py-14 text-white lg:py-16">
-        <div className="mx-auto max-w-6xl px-5 sm:px-8">
-          <div className="max-w-2xl">
-            <span className="block h-px w-7 bg-gold-500" />
-            <h2 className="mt-4 font-heading text-xl font-bold leading-tight sm:text-[1.6rem]">
-              {dict.sections.whyTitle}
-            </h2>
-            <p className="mt-2 text-[15px] leading-7 text-white/60">
-              {dict.sections.whySubtitle}
-            </p>
-          </div>
-
-          <div className="mt-10 grid grid-cols-1 gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
-            {reasons.map(({ icon: Icon, title, desc }, index) => (
-              <Reveal key={title} delay={index * 0.05}>
-                <div className="border-t border-white/10 pt-6">
-                  <span className="grid size-11 place-items-center rounded-xl bg-gold-400/10 text-gold-300">
-                    <Icon className="size-5" />
-                  </span>
-                  <h3 className="mt-5 font-heading text-lg font-bold text-white">
-                    {title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-7 text-white/55">{desc}</p>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
       />
 
       {/* ========================== HOW IT WORKS ========================== */}
-      <section className="bg-sand-50 py-10 lg:py-12">
-        <div className="mx-auto max-w-6xl px-5 sm:px-8">
+      <section className="relative overflow-hidden bg-ink-950 py-12 text-white lg:py-16">
+        <div className="bg-grid-dark absolute inset-0 opacity-25" />
+        <div className="orb-gold absolute -end-32 top-0 size-[26rem] rounded-full opacity-70" />
+        <div className="orb-brand absolute -start-32 bottom-0 size-[26rem] rounded-full opacity-70" />
+
+        <div className="relative mx-auto max-w-6xl px-5 sm:px-8">
           <SectionHead
-            title={locale === "ar" ? "كيف نعمل" : "How it works"}
+            tone="dark"
+            title={locale === "ar" ? "من البحث إلى المفتاح" : "From search to keys"}
             subtitle={
               locale === "ar"
-                ? "4 خطوات بسيطة للعثور على عقارك المثالي."
-                : "4 simple steps to find your ideal property."
+                ? "أربع خطوات واضحة، بدون مفاجآت وبدون أتعاب خفية."
+                : "Four clear steps, no surprises and no hidden fees."
             }
           />
           <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {(locale === "ar"
               ? [
-                  { n: "1", t: "استشارة", d: "نحدد ميزانيتك وأهدافك (سكن/استثمار/جنسية)." },
-                  { n: "2", t: "اختيار", d: "نقترح عقارات مناسبة ونظم جولات (عن بُعد أو حضورياً)." },
-                  { n: "3", t: "تحقق", d: "فحص Tapu و Ekspertiz قبل أي عقد." },
-                  { n: "4", t: "تسليم", d: "نقل الملكية (Tapu) وتسليم المفاتيح وما بعد البيع." },
+                  { n: "01", t: "استشارة", d: "نحدد ميزانيتك وعدد الأشخاص والحي الأنسب لك.", Icon: MessageCircle, anim: "animate-icon-bob" },
+                  { n: "02", t: "اختيار", d: "نرشح سكنات مطابقة ونرتب جولة حضورياً أو عبر الفيديو.", Icon: SearchCheck, anim: "animate-icon-tilt" },
+                  { n: "03", t: "تحقق", d: "نتأكد من الملكية وشروط العقد والوديعة قبل التوقيع.", Icon: ShieldCheck, anim: "animate-icon-pulse" },
+                  { n: "04", t: "تسليم", d: "توقيع العقد وتسجيل العنوان وتسليم المفاتيح.", Icon: KeyRound, anim: "animate-icon-bob" },
                 ]
               : [
-                  { n: "1", t: "Consult", d: "We define your budget and goals (living/investment/citizenship)." },
-                  { n: "2", t: "Select", d: "We propose matching properties and arrange tours (remote or in person)." },
-                  { n: "3", t: "Verify", d: "Tapu and Ekspertiz checks before any contract." },
-                  { n: "4", t: "Deliver", d: "Title deed (Tapu) transfer, key handover and after-sale support." },
+                  { n: "01", t: "Consult", d: "We define your budget, household size and best district.", Icon: MessageCircle, anim: "animate-icon-bob" },
+                  { n: "02", t: "Shortlist", d: "We suggest matching homes and arrange a tour in person or on video.", Icon: SearchCheck, anim: "animate-icon-tilt" },
+                  { n: "03", t: "Verify", d: "We check ownership, contract terms and the deposit before signing.", Icon: ShieldCheck, anim: "animate-icon-pulse" },
+                  { n: "04", t: "Move in", d: "Contract signed, address registered and keys handed over.", Icon: KeyRound, anim: "animate-icon-bob" },
                 ]
             ).map((step) => (
               <Reveal key={step.n} delay={0}>
-                <div className="relative rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200/70">
-                  <span className="font-heading text-3xl font-bold text-gold-400/40">
+                <div className="group relative h-full overflow-hidden rounded-2xl border border-white/10 bg-white/[0.055] p-5 transition duration-300 hover:-translate-y-1 hover:border-gold-400/35 hover:bg-white/[0.08]">
+                  <span className="absolute end-4 top-4 text-[10px] font-black tracking-[0.2em] text-white/20">
                     {step.n}
                   </span>
-                  <h3 className="mt-2 font-heading text-base font-bold text-ink-900">
+                  <span className="grid size-12 place-items-center rounded-2xl bg-gold-400/15 text-gold-300 ring-1 ring-gold-400/25">
+                    <step.Icon className={`size-6 ${step.anim}`} />
+                  </span>
+                  <h3 className="mt-4 font-heading text-base font-bold text-white">
                     {step.t}
                   </h3>
-                  <p className="mt-1.5 text-sm leading-6 text-slate-500">{step.d}</p>
+                  <p className="mt-1.5 text-sm leading-6 text-white/55">{step.d}</p>
                 </div>
               </Reveal>
             ))}
           </div>
+
+          <Link
+            href={`/${locale}/properties?purpose=rent`}
+            className="mt-8 inline-flex items-center gap-2 rounded-full border border-gold-400/35 bg-gold-400/10 px-5 py-2.5 text-sm font-bold text-gold-200 transition hover:bg-gold-400 hover:text-ink-950"
+          >
+            {locale === "ar" ? "ابدأ بتصفح السكنات" : "Start browsing homes"}
+            <ArrowUpRight className="size-4 rtl:-scale-x-100" />
+          </Link>
         </div>
       </section>
 
       {/* ========================== TOOLS ========================== */}
-      <section className="bg-white py-10 lg:py-12">
+      <section className="bg-sand-50 py-10 lg:py-12">
         <div className="mx-auto max-w-6xl px-5 sm:px-8">
           <SectionHead
             title={locale === "ar" ? "أدوات تساعدك على القرار" : "Tools to help you decide"}
             subtitle={
               locale === "ar"
-                ? "أدوات مجانية تحسب، تقارن، وتقترح — بدون تسجيل."
-                : "Free tools that calculate, compare and suggest — no sign-up."
+                ? "أدوات مجانية تحسب وتقترح — بدون تسجيل."
+                : "Free tools that calculate and suggest — no sign-up."
             }
           />
           <div className="mt-8 grid gap-3 sm:grid-cols-3">
@@ -511,24 +521,6 @@ export default async function HomePage({
                   locale === "ar"
                     ? "ثلاثة أسئلة سريعة تقترح العقارات المناسبة لميزانيتك."
                     : "Three quick questions suggest properties that fit your budget.",
-              },
-              {
-                href: `/${locale}/calculator`,
-                icon: "🧮",
-                t: locale === "ar" ? "حاسبة الاستثمار" : "Investment calculator",
-                d:
-                  locale === "ar"
-                    ? "احسب الدفعة الشهرية، العائد الإيجاري، وفترة الاسترداد."
-                    : "Work out the monthly payment, rental yield and payback.",
-              },
-              {
-                href: `/${locale}/market`,
-                icon: "📊",
-                t: locale === "ar" ? "مؤشرات السوق" : "Market insights",
-                d:
-                  locale === "ar"
-                    ? "متوسط الأسعار وسعر المتر المربع حسب أحياء إسطنبول."
-                    : "Average prices and price per m² across Istanbul districts.",
               },
             ].map((tool) => (
               <Link
@@ -554,7 +546,7 @@ export default async function HomePage({
       </section>
 
       {/* ========================== FAQ ========================== */}
-      <section className="bg-gradient-to-b from-white to-sand-50 py-10 lg:py-12">
+      <section className="bg-white py-10 lg:py-12">
         <div className="mx-auto max-w-3xl px-5 sm:px-8">
           <SectionHead
             title={locale === "ar" ? "أسئلة شائعة" : "Frequently asked questions"}
@@ -584,10 +576,11 @@ export default async function HomePage({
       </section>
 
       {/* ========================== CTA ========================== */}
-      <section className="bg-gradient-to-b from-white to-sand-50 py-10 lg:py-12">
+      <section className="bg-sand-50 py-10 lg:py-12">
         <div className="mx-auto max-w-6xl px-5 sm:px-8">
           <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-900 via-ink-900 to-ink-950 px-6 py-12 text-white sm:px-12 sm:py-16">
             <div className="bg-grid-dark absolute inset-0 opacity-25" />
+            <div className="hero-glow absolute inset-0 opacity-70" />
             <div className="relative mx-auto max-w-2xl text-center">
               <h2 className="font-heading text-xl font-bold leading-tight sm:text-[1.6rem]">
                 {dict.sections.ctaTitle}

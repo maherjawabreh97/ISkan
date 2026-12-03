@@ -35,9 +35,11 @@ import { TrackPropertyView } from "@/components/track-property-view"
 import { RecentlyViewed } from "@/components/recently-viewed"
 import { getDictionary, hasLocale, type Locale } from "@/lib/i18n"
 import { formatPrice } from "@/lib/format"
-import { getListingOwner } from "@/lib/accounts"
+import { getAccountById, getListingOwner } from "@/lib/accounts"
 import { getProperties, getStoredProperty } from "@/lib/properties-store"
-import { defaultRentAdvertiser, normalizePhone } from "@/lib/properties"
+import { normalizePhone, toPublicProperty } from "@/lib/properties"
+import { defaultRentAdvertiser } from "@/lib/default-advertiser"
+import { getCityCenter } from "@/lib/istanbul"
 import { WhatsAppIcon } from "@/components/whatsapp-icon"
 
 export const dynamic = "force-dynamic"
@@ -106,10 +108,19 @@ export default async function PropertyDetailPage({ params }: PageProps) {
   const { lang, slug } = await params
   if (!hasLocale(lang)) notFound()
   const locale: Locale = lang
+  const isAr = locale === "ar"
   const dict = await getDictionary(locale)
 
-  const property = await getStoredProperty(slug)
-  if (!property) notFound()
+  const storedProperty = await getStoredProperty(slug)
+  if (!storedProperty) notFound()
+
+  // The public site is rental-only: sale listings are never exposed.
+  if (storedProperty.purpose === "sale") notFound()
+
+  // Strip private operational data before anything is rendered or passed to a
+  // client component (whose props end up in the public RSC payload).
+  const property = toPublicProperty(storedProperty)
+  const mapCenter = getCityCenter(property.city)
 
   const name = property.name[locale]
   const city = dict.cities[property.city]
@@ -119,8 +130,14 @@ export default async function PropertyDetailPage({ params }: PageProps) {
     property.purpose === "rent"
       ? "border-brand-500/30 bg-brand-500/10 text-brand-700"
       : "border-gold-500/40 bg-gold-500/10 text-gold-600"
+  const isRented = property.status === "rented"
+  const statusLabel = isRented
+    ? (locale === "ar" ? "تم التأجير" : "Rented")
+    : (locale === "ar" ? "متوفر الآن" : "Available now")
+  const statusChip = isRented
+    ? "bg-rose-50 text-rose-700 ring-rose-200"
+    : "bg-emerald-50 text-emerald-700 ring-emerald-200"
   const perMonth = property.pricePerMonth ? ` ${dict.common.perMonth}` : ""
-  const pricePerM2 = property.area > 0 ? property.price / property.area : 0
 
   type Feature = {
     icon: typeof BedDouble
@@ -193,6 +210,11 @@ export default async function PropertyDetailPage({ params }: PageProps) {
    * would be serialized into the RSC payload and readable by any visitor.
    */
   const ownership = await getListingOwner(property.slug)
+  const ownerAccount = ownership
+    ? await getAccountById(ownership.ownerId)
+    : null
+  const verifiedAdvertiser =
+    ownerAccount?.status === "active" && Boolean(ownerAccount.verifiedAt)
   const canReport = Boolean(ownership) && !isOfficeAdvertiser
 
   /** The single contact identity shown on the page. */
@@ -216,8 +238,8 @@ export default async function PropertyDetailPage({ params }: PageProps) {
 
   const whatsappHref = `https://wa.me/${contact.whatsapp}?text=${encodeURIComponent(
     locale === "ar"
-      ? `مرحباً إسكان، شاهدت الإعلان: ${name} — ${property.address[locale] || city}. وأرغب بمعرفة المزيد من التفاصيل.`
-      : `Hello Iskan! I saw this listing: ${name} — ${property.address[locale]}. I'd like more details.`,
+      ? `مرحباً إسكان، شاهدت الإعلان: ${name} (مرجع: ${property.referenceNo ?? slug}) في ${city}. الرابط: https://iskantr.com/${locale}/properties/${slug}. أرغب بترتيب معاينة ومعرفة التفاصيل.`
+      : `Hello Iskan! I saw this listing: ${name} (ref: ${property.referenceNo ?? slug}) in ${city}. Link: https://iskantr.com/${locale}/properties/${slug}. I'd like to arrange a viewing and get more details.`,
   )}`
 
   const allProperties = await getProperties()
@@ -241,16 +263,21 @@ export default async function PropertyDetailPage({ params }: PageProps) {
     description: property.description[locale],
     url: `https://iskantr.com/${locale}/properties/${property.slug}`,
     datePosted: property.dateAdded,
+    dateModified: property.lastUpdated || property.dateAdded,
+    sku: property.referenceNo || property.slug,
     image: property.images[0] ?? undefined,
     offers: {
       "@type": "Offer",
       price: property.price,
       priceCurrency: property.currency || "TRY",
-      availability: "https://schema.org/InStock",
+      availability:
+        property.status === "rented"
+          ? "https://schema.org/SoldOut"
+          : "https://schema.org/InStock",
     },
     address: {
       "@type": "PostalAddress",
-      addressLocality: property.address[locale],
+      addressLocality: city,
       addressCountry: "TR",
     },
     numberOfRooms: property.bedrooms,
@@ -303,15 +330,14 @@ export default async function PropertyDetailPage({ params }: PageProps) {
                 >
                   {purposeLabel}
                 </span>
+                <span
+                  className={`inline-flex items-center rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] ring-1 ${statusChip}`}
+                >
+                  {statusLabel}
+                </span>
                 <span className="inline-flex items-center rounded-full bg-slate-100 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-600">
                   {dict.propertyTypes[property.type]}
                 </span>
-                {property.citizenshipEligible === true && (
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-emerald-700 ring-1 ring-emerald-200">
-                    <ShieldCheck className="size-3.5" />
-                    {dict.common.citizenshipEligibleShort}
-                  </span>
-                )}
                 {property.installment && (
                   <span className="inline-flex items-center rounded-full bg-blue-50 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-blue-700 ring-1 ring-blue-200">
                     {dict.common.installment}
@@ -359,7 +385,7 @@ export default async function PropertyDetailPage({ params }: PageProps) {
                 <PropertyGallery
                   images={property.images}
                   slug={property.slug}
-                  name={name}
+                  name={`${name} — ${city}`}
                   locale={locale}
                   dict={dict}
                 />
@@ -418,17 +444,153 @@ export default async function PropertyDetailPage({ params }: PageProps) {
                 </div>
               )}
 
-              {property.location && (
+              <div className="mt-6 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200/70 sm:p-8">
+                <SectionTitle>
+                  {isAr ? "تفاصيل الإيجار" : "Rental details"}
+                </SectionTitle>
+                <dl className="mt-5 grid gap-3 sm:grid-cols-2">
+                  {property.referenceNo && (
+                    <div className="rounded-2xl bg-sand-50 px-4 py-3">
+                      <dt className="text-xs font-bold text-slate-500">{isAr ? "رقم مرجعي" : "Reference"}</dt>
+                      <dd className="mt-1 text-sm font-bold text-ink-900">{property.referenceNo}</dd>
+                    </div>
+                  )}
+                  <div
+                    className={`rounded-2xl px-4 py-3 ${
+                      isRented ? "bg-rose-50" : "bg-emerald-50"
+                    }`}
+                  >
+                    <dt
+                      className={`text-xs font-bold ${
+                        isRented ? "text-rose-700" : "text-emerald-700"
+                      }`}
+                    >
+                      {isAr ? "الحالة" : "Status"}
+                    </dt>
+                    <dd
+                      className={`mt-1 text-sm font-bold ${
+                        isRented ? "text-rose-900" : "text-emerald-900"
+                      }`}
+                    >
+                      {statusLabel}
+                    </dd>
+                  </div>
+                  {property.lastUpdated && (
+                    <div className="rounded-2xl bg-sand-50 px-4 py-3">
+                      <dt className="text-xs font-bold text-slate-500">{isAr ? "آخر تحديث" : "Last updated"}</dt>
+                      <dd className="mt-1 text-sm font-bold text-ink-900">{property.lastUpdated}</dd>
+                    </div>
+                  )}
+                  {property.billsIncluded !== undefined && (
+                    <div className="rounded-2xl bg-sand-50 px-4 py-3">
+                      <dt className="text-xs font-bold text-slate-500">{isAr ? "الفواتير مشمولة" : "Bills included"}</dt>
+                      <dd className="mt-1 text-sm font-bold text-ink-900">
+                        {property.billsIncluded ? (isAr ? "نعم" : "Yes") : (isAr ? "لا" : "No")}
+                        {property.billsIncludedItems && property.billsIncludedItems.length > 0 && (
+                          <span className="mt-1 block text-xs font-semibold text-slate-600">
+                            {property.billsIncludedItems
+                              .map((item) =>
+                                isAr
+                                  ? { electricity: "كهرباء", water: "ماء", gas: "غاز", internet: "إنترنت" }[item]
+                                  : { electricity: "Electricity", water: "Water", gas: "Gas", internet: "Internet" }[item],
+                              )
+                              .join(" · ")}
+                          </span>
+                        )}
+                      </dd>
+                    </div>
+                  )}
+                  {property.deposit !== undefined && (
+                    <div className="rounded-2xl bg-sand-50 px-4 py-3">
+                      <dt className="text-xs font-bold text-slate-500">{isAr ? "الوديعة" : "Deposit"}</dt>
+                      <dd className="mt-1 text-sm font-bold text-ink-900">{property.deposit}</dd>
+                    </div>
+                  )}
+                  {property.commission !== undefined && (
+                    <div className="rounded-2xl bg-sand-50 px-4 py-3">
+                      <dt className="text-xs font-bold text-slate-500">{isAr ? "العمولة" : "Commission"}</dt>
+                      <dd className="mt-1 text-sm font-bold text-ink-900">{property.commission}</dd>
+                    </div>
+                  )}
+                  {property.contractDuration && (
+                    <div className="rounded-2xl bg-sand-50 px-4 py-3">
+                      <dt className="text-xs font-bold text-slate-500">{isAr ? "مدة العقد" : "Contract duration"}</dt>
+                      <dd className="mt-1 text-sm font-bold text-ink-900">
+                        {property.contractDuration === "monthly" ? (isAr ? "شهري" : "Monthly") : property.contractDuration === "6months" ? (isAr ? "6 أشهر" : "6 months") : (isAr ? "سنوي" : "Yearly")}
+                      </dd>
+                    </div>
+                  )}
+                  {property.availableFrom && (
+                    <div className="rounded-2xl bg-sand-50 px-4 py-3">
+                      <dt className="text-xs font-bold text-slate-500">{isAr ? "تاريخ التوفر" : "Available from"}</dt>
+                      <dd className="mt-1 text-sm font-bold text-ink-900">{property.availableFrom}</dd>
+                    </div>
+                  )}
+                  {property.addressRegistration !== undefined && (
+                    <div className="rounded-2xl bg-sand-50 px-4 py-3">
+                      <dt className="text-xs font-bold text-slate-500">{isAr ? "تسجيل عنوان (Adres Kaydı)" : "Address registration"}</dt>
+                      <dd className="mt-1 text-sm font-bold text-ink-900">{property.addressRegistration ? (isAr ? "نعم" : "Yes") : (isAr ? "لا" : "No")}</dd>
+                    </div>
+                  )}
+                  {property.furnished !== undefined && (
+                    <div className="rounded-2xl bg-sand-50 px-4 py-3">
+                      <dt className="text-xs font-bold text-slate-500">{isAr ? "مفروش" : "Furnished"}</dt>
+                      <dd className="mt-1 text-sm font-bold text-ink-900">{property.furnished ? (isAr ? "نعم" : "Yes") : (isAr ? "لا" : "No")}</dd>
+                    </div>
+                  )}
+                  {property.furnishedItems && (
+                    <div className="rounded-2xl bg-sand-50 px-4 py-3 sm:col-span-2">
+                      <dt className="text-xs font-bold text-slate-500">{isAr ? "محتويات الغرفة" : "Room contents"}</dt>
+                      <dd className="mt-1 text-sm font-bold text-ink-900">{property.furnishedItems[locale]}</dd>
+                    </div>
+                  )}
+                  {property.audience && (
+                    <div className="rounded-2xl bg-sand-50 px-4 py-3">
+                      <dt className="text-xs font-bold text-slate-500">{isAr ? "السكن مخصص لـ" : "Housing for"}</dt>
+                      <dd className="mt-1 text-sm font-bold text-ink-900">
+                        {property.audience === "youth" ? (isAr ? "ذكور" : "Males") : property.audience === "girls" ? (isAr ? "إناث" : "Females") : property.audience === "families" ? (isAr ? "عائلات" : "Families") : (isAr ? "الجميع" : "Any")}
+                      </dd>
+                    </div>
+                  )}
+                  {property.peopleCount !== undefined && (
+                    <div className="rounded-2xl bg-sand-50 px-4 py-3">
+                      <dt className="text-xs font-bold text-slate-500">{isAr ? "عدد الأشخاص" : "People count"}</dt>
+                      <dd className="mt-1 text-sm font-bold text-ink-900">{property.peopleCount}</dd>
+                    </div>
+                  )}
+                  {property.nearestTransport && (
+                    <div className="rounded-2xl bg-sand-50 px-4 py-3">
+                      <dt className="text-xs font-bold text-slate-500">{isAr ? "أقرب مواصلات" : "Nearest transport"}</dt>
+                      <dd className="mt-1 text-sm font-bold text-ink-900">{property.nearestTransport[locale]}{property.transportMinutes !== undefined ? ` (${property.transportMinutes} ${isAr ? "دقيقة" : "min"})` : ""}</dd>
+                    </div>
+                  )}
+                  {property.nearestUniversity && (
+                    <div className="rounded-2xl bg-sand-50 px-4 py-3">
+                      <dt className="text-xs font-bold text-slate-500">{isAr ? "أقرب جامعة" : "Nearest university"}</dt>
+                      <dd className="mt-1 text-sm font-bold text-ink-900">{property.nearestUniversity}{property.universityMinutes !== undefined ? ` (${property.universityMinutes} ${isAr ? "دقيقة" : "min"})` : ""}</dd>
+                    </div>
+                  )}
+                  {property.elevator !== undefined && (
+                    <div className="rounded-2xl bg-sand-50 px-4 py-3">
+                      <dt className="text-xs font-bold text-slate-500">{isAr ? "مصعد" : "Elevator"}</dt>
+                      <dd className="mt-1 text-sm font-bold text-ink-900">{property.elevator ? (isAr ? "نعم" : "Yes") : (isAr ? "لا" : "No")}</dd>
+                    </div>
+                  )}
+                </dl>
+              </div>
+
+              {mapCenter && (
                 <div className="mt-6 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200/70 sm:p-8">
                   <SectionTitle>{dict.common.locationOnMap}</SectionTitle>
-                  <p className="mt-2 text-sm font-medium text-slate-500">
-                    {property.address[locale] || city}
+                  <p className="mt-2 flex items-center gap-2 text-sm font-semibold text-slate-500">
+                    <MapPin className="size-4 text-brand-600" />
+                    {city}
                   </p>
                   <div className="mt-4">
                     <PropertyMap
-                      lat={property.location.lat}
-                      lng={property.location.lng}
-                      label={property.location.label}
+                      lat={mapCenter[0]}
+                      lng={mapCenter[1]}
+                      locale={locale}
                     />
                   </div>
                 </div>
@@ -443,6 +605,11 @@ export default async function PropertyDetailPage({ params }: PageProps) {
                     className={`inline-flex items-center rounded-full border px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] ${purposeChip}`}
                   >
                     {purposeLabel}
+                  </span>
+                  <span
+                    className={`inline-flex items-center rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] ring-1 ${statusChip}`}
+                  >
+                    {statusLabel}
                   </span>
                   <span className="inline-flex items-center rounded-full bg-slate-100 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-600">
                     {dict.propertyTypes[property.type]}
@@ -501,19 +668,6 @@ export default async function PropertyDetailPage({ params }: PageProps) {
                   </p>
                 </div>
 
-                {pricePerM2 > 0 && (
-                  <div className="mt-2 flex items-center justify-between rounded-xl bg-sand-50 px-3.5 py-2 text-xs">
-                    <span className="font-semibold text-slate-500">
-                      {locale === "ar" ? "سعر المتر المربع" : "Price per m²"}
-                    </span>
-                    <span className="font-heading font-bold text-ink-900">
-                      <PriceDisplay
-                        value={pricePerM2}
-                        currency={property.currency}
-                      />
-                    </span>
-                  </div>
-                )}
 
                 {quickFacts.length > 0 ? (
                   <dl className="mt-5 grid grid-cols-2 gap-2">
@@ -580,7 +734,10 @@ export default async function PropertyDetailPage({ params }: PageProps) {
               </div>
 
               {/* Contact */}
-              <div className="rounded-3xl border-2 border-brand-200 bg-white p-6 shadow-sm">
+              <div
+                data-nosnippet
+                className="rounded-3xl border-2 border-brand-200 bg-white p-6 shadow-sm"
+              >
                 <div className="flex items-center gap-4">
                   <span className="inline-flex size-14 shrink-0 items-center justify-center rounded-2xl bg-brand-50 p-1">
                     {contact.isOffice ? (
@@ -602,6 +759,12 @@ export default async function PropertyDetailPage({ params }: PageProps) {
                     <p className="mt-0.5 truncate font-heading text-lg font-bold text-ink-900">
                       {contact.name}
                     </p>
+                    {verifiedAdvertiser && (
+                      <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700 ring-1 ring-emerald-200">
+                        <ShieldCheck className="size-3" />
+                        {dict.common.verifiedAdvertiser}
+                      </span>
+                    )}
                   </div>
                 </div>
 
@@ -650,6 +813,35 @@ export default async function PropertyDetailPage({ params }: PageProps) {
                       {dict.report.title}
                     </Link>
                   )}
+                </div>
+              </div>
+
+              <div className="rounded-2xl border border-rose-200 bg-rose-50/70 p-4">
+                <div className="flex items-start gap-3">
+                  <ShieldAlert className="mt-0.5 size-4 shrink-0 text-rose-500" />
+                  <div>
+                    <p className="mt-1 text-[13px] leading-6 text-rose-700/90">
+                      {locale === "ar"
+                        ? "لا تحوّل عربوناً أو أي مبلغ قبل معاينة العقار وتوقيع العقد. إسكان لا تطلب تحويلاً مالياً عبر واتساب. إذا طلب منك أحد ذلك، أبلغنا فوراً. نحن لسنا مسؤولون عن أي مشاكل تقع بين الطرفين."
+                        : "Never transfer a deposit or any money before viewing the property and signing the contract. Iskan never asks for a bank transfer over WhatsApp. If someone does, report it immediately. We are not responsible for any issues between the parties."}
+                    </p>
+                    <div className="mt-2 flex flex-wrap items-center gap-3">
+                      <Link
+                        href={`/${locale}/safety`}
+                        className="text-xs font-bold text-rose-700 underline underline-offset-2 transition hover:text-rose-900"
+                      >
+                        {locale === "ar"
+                          ? "دليل التعامل الآمن"
+                          : "Safe viewing guide"}
+                      </Link>
+                      <Link
+                        href={`/${locale}/report${ownership ? `?user=${encodeURIComponent(ownership.ownerId)}` : ""}`}
+                        className="text-xs font-bold text-rose-700 underline underline-offset-2 transition hover:text-rose-900"
+                      >
+                        {locale === "ar" ? "أبلغ عن طلب مشبوه" : "Report a suspicious request"}
+                      </Link>
+                    </div>
+                  </div>
                 </div>
               </div>
 

@@ -267,6 +267,10 @@ export async function savePropertyAction(formData: FormData): Promise<void> {
   const requirementsEn = text(formData, "requirementsEn")
   const floorLabelAr = text(formData, "floorLabelAr")
   const floorLabelEn = text(formData, "floorLabelEn")
+  const nearestTransportAr = text(formData, "nearestTransportAr")
+  const nearestTransportEn = text(formData, "nearestTransportEn")
+  const furnishedItemsAr = text(formData, "furnishedItemsAr")
+  const furnishedItemsEn = text(formData, "furnishedItemsEn")
 
   const property: Property = {
     slug,
@@ -287,6 +291,40 @@ export async function savePropertyAction(formData: FormData): Promise<void> {
       floorLabelAr || floorLabelEn
         ? { ar: floorLabelAr || floorLabelEn, en: floorLabelEn || floorLabelAr }
         : undefined,
+    elevator: checked(formData, "elevator"),
+    status: (text(formData, "status") || "active") as "active" | "rented",
+    referenceNo: text(formData, "referenceNo") || undefined,
+    lastUpdated: text(formData, "lastUpdated") || undefined,
+    billsIncluded: checked(formData, "billsIncluded"),
+    billsIncludedItems: (
+      [
+        ["billsElectricity", "electricity"],
+        ["billsWater", "water"],
+        ["billsGas", "gas"],
+        ["billsInternet", "internet"],
+      ] as const
+    )
+      .filter(([field]) => checked(formData, field))
+      .map(([, key]) => key),
+    deposit: numberValue(formData, "deposit") || undefined,
+    commission: numberValue(formData, "commission") || undefined,
+    contractDuration: (text(formData, "contractDuration") || "monthly") as "monthly" | "6months" | "yearly",
+    availableFrom: text(formData, "availableFrom") || undefined,
+    addressRegistration: checked(formData, "addressRegistration"),
+    furnished: checked(formData, "furnished"),
+    furnishedItems:
+      furnishedItemsAr || furnishedItemsEn
+        ? { ar: furnishedItemsAr || furnishedItemsEn, en: furnishedItemsEn || furnishedItemsAr }
+        : undefined,
+    audience: (text(formData, "audience") || "any") as "youth" | "girls" | "families" | "any",
+    peopleCount: numberValue(formData, "peopleCount") || undefined,
+    nearestTransport:
+      nearestTransportAr || nearestTransportEn
+        ? { ar: nearestTransportAr || nearestTransportEn, en: nearestTransportEn || nearestTransportAr }
+        : undefined,
+    nearestUniversity: text(formData, "nearestUniversity") || undefined,
+    transportMinutes: numberValue(formData, "transportMinutes") || undefined,
+    universityMinutes: numberValue(formData, "universityMinutes") || undefined,
     citizenshipEligible: checked(formData, "citizenshipEligible"),
     advertiser: (() => {
       const nameAr = text(formData, "advertiserNameAr")
@@ -500,6 +538,8 @@ export async function approveSubmissionAction(formData: FormData): Promise<void>
     parking: 0,
     yearBuilt: 0,
     floor: submission.floor,
+    billsIncluded: submission.billsIncluded,
+    audience: submission.audience ?? "any",
     citizenshipEligible: false,
     city: submission.city,
     featured: false,

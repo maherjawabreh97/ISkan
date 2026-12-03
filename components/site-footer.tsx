@@ -11,6 +11,8 @@ import {
 import type { Dictionary, PropertyTypeKey } from "@/lib/dictionaries/types"
 import type { Locale } from "@/lib/i18n"
 import { site } from "@/lib/site"
+import { CurrencySwitcher } from "./currency-switcher"
+import { LanguageSwitcher } from "./language-switcher"
 import { Logo } from "./logo"
 import { WhatsAppIcon } from "./whatsapp-icon"
 import {
@@ -42,14 +44,12 @@ export function SiteFooter({
     { label: dict.nav.home, href: `/${locale}` },
     { label: dict.nav.properties, href: `/${locale}/properties` },
     { label: dict.nav.submit, href: `/${locale}/submit` },
-    { label: isAr ? "بع عقارك" : "Sell your property", href: `/${locale}/sell` },
-    { label: isAr ? "ابحث عن عقار يناسبك" : "Find a property that suits you", href: `/${locale}/match` },
-    { label: isAr ? "حاسبة الاستثمار" : "Investment calculator", href: `/${locale}/calculator` },
-    { label: isAr ? "مؤشرات السوق" : "Market insights", href: `/${locale}/market` },
-    { label: isAr ? "دليل المشتري" : "Buyer's guide", href: `/${locale}/buyer-guide` },
-    { label: isAr ? "الجنسية التركية" : "Turkish citizenship", href: `/${locale}/citizenship` },
+    { label: isAr ? "دليل السكن" : "Housing guide", href: `/${locale}/guide` },
+    { label: isAr ? "سكن طلابي" : "Student housing", href: `/${locale}/istanbul/student-housing` },
+    { label: isAr ? "التعامل الآمن" : "Safe viewing", href: `/${locale}/safety` },
     { label: isAr ? "من نحن" : "About us", href: `/${locale}/about` },
     { label: isAr ? "تواصل معنا" : "Contact us", href: `/${locale}/contact` },
+    { label: isAr ? "الجوابرة للتعليم" : "Aljawabreh Education", href: "https://aljawabreh.com" },
     signedIn
       ? { label: dict.account.title, href: `/${locale}/account` }
       : { label: dict.account.signInTab, href: `/${locale}/login` },
@@ -80,8 +80,8 @@ export function SiteFooter({
       {/* soft glows */}
       <div className="bg-grid-dark absolute inset-0 opacity-30" />
       <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-gold-500/50 to-transparent" />
-      <div className="absolute -end-40 -top-40 size-[30rem] rounded-full bg-[radial-gradient(closest-side,rgba(30,138,105,0.18),transparent)]" />
-      <div className="absolute -start-40 bottom-0 size-[30rem] rounded-full bg-[radial-gradient(closest-side,rgba(207,162,51,0.12),transparent)]" />
+      <div className="absolute -end-40 -top-40 size-[30rem] rounded-full bg-[radial-gradient(closest-side,rgba(15,139,140,0.24),transparent)]" />
+      <div className="absolute -start-40 bottom-0 size-[30rem] rounded-full bg-[radial-gradient(closest-side,rgba(247,183,51,0.16),transparent)]" />
 
       {/* ================= Contact strip ================= */}
       <div className="relative mx-auto max-w-7xl px-4 pt-16 sm:px-6 lg:px-8">
@@ -249,7 +249,17 @@ export function SiteFooter({
             © {years} {dict.brand.officeName}. {dict.footer.rights}.
           </p>
 
-          <div className="flex items-center gap-2 text-xs font-bold">
+          <div className="flex flex-wrap items-center justify-center gap-3 text-xs font-bold">
+            <div className="flex items-center gap-2">
+              <span className="text-[11px] font-bold text-white/40">
+                {isAr ? "العملة" : "Currency"}
+              </span>
+              <CurrencySwitcher
+                locale={locale}
+                className="h-9 rounded-full bg-white/[0.06] px-3 ring-1 ring-white/10"
+              />
+            </div>
+            <LanguageSwitcher locale={locale} variant="label" />
             <Link
               href={`/${locale}`}
               aria-label="Back to home"

@@ -238,6 +238,32 @@ export default async function AdminSubmissionsPage({
                       {item.furnished ? ` · ${dict.amenities.furnished}` : ""}
                     </dd>
                   </div>
+                  {item.billsIncluded !== undefined && (
+                    <div>
+                      <dt className="text-xs font-extrabold text-slate-400">
+                        {locale === "ar" ? "شامل الفواتير" : "Bills included"}
+                      </dt>
+                      <dd className="mt-1.5 text-sm font-bold text-ink-900">
+                        {item.billsIncluded ? dict.common.yes : dict.common.no}
+                      </dd>
+                    </div>
+                  )}
+                  {item.audience && (
+                    <div>
+                      <dt className="text-xs font-extrabold text-slate-400">
+                        {locale === "ar" ? "السكن مخصص لـ" : "Housing for"}
+                      </dt>
+                      <dd className="mt-1.5 text-sm font-bold text-ink-900">
+                        {item.audience === "youth"
+                          ? locale === "ar" ? "ذكور" : "Males"
+                          : item.audience === "girls"
+                            ? locale === "ar" ? "إناث" : "Females"
+                            : item.audience === "families"
+                              ? locale === "ar" ? "عائلات" : "Families"
+                              : locale === "ar" ? "الجميع" : "Any"}
+                      </dd>
+                    </div>
+                  )}
                   {item.address && (
                     <div className="sm:col-span-2">
                       <dt className="text-xs font-extrabold text-slate-400">

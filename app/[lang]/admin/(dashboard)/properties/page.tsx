@@ -7,7 +7,7 @@ import { ConfirmSubmit } from "@/components/admin/confirm-submit"
 import { getAdminDict } from "@/lib/dictionaries/admin"
 import { formatPrice } from "@/lib/format"
 import { getDictionary, hasLocale, type Locale } from "@/lib/i18n"
-import { getProperties } from "@/lib/properties-store"
+import { getAllProperties } from "@/lib/properties-store"
 
 type PageProps = {
   params: Promise<{ lang: string }>
@@ -19,7 +19,7 @@ export default async function AdminPropertiesPage({ params }: PageProps) {
   const locale: Locale = lang
   const t = getAdminDict(locale)
   const dict = await getDictionary(locale)
-  const properties = await getProperties()
+  const properties = await getAllProperties()
 
   return (
     <div className="space-y-6">

@@ -4,49 +4,31 @@ import { useEffect, useState } from "react"
 import type { Dictionary } from "@/lib/dictionaries/types"
 import type { Locale } from "@/lib/i18n"
 import type { Property } from "@/lib/properties"
+import { getCityCenter } from "@/lib/istanbul"
 import Link from "next/link"
-import { MapPin } from "lucide-react"
 
-/** Approximate centres for the Istanbul districts we know about. */
-const CITY_CENTERS: Record<string, [number, number]> = {
-  kadikoy: [40.99, 29.03],
-  besiktas: [41.04, 29.0],
-  sisli: [41.06, 28.98],
-  fatih: [41.01, 28.95],
-  beyoglu: [41.03, 28.97],
-  basaksehir: [41.1, 28.8],
-  kayashehir: [41.12, 28.78],
-  esenyurt: [41.03, 28.67],
-  beylikduzu: [41.0, 28.65],
-  kucukcekmece: [41.0, 28.77],
-  buyukcekmece: [41.02, 28.57],
-  avcilar: [40.98, 28.72],
-  bakirkoy: [40.98, 28.87],
-  zeytinburnu: [41.0, 28.9],
-  atasehir: [40.99, 29.12],
-  umraniye: [41.02, 29.1],
-  uskudar: [41.02, 29.02],
-  kartal: [40.91, 29.19],
-  maltepe: [40.93, 29.13],
-  pendik: [40.88, 29.23],
-  tuzla: [40.82, 29.3],
-  sancaktepe: [41.0, 29.22],
-  cekmekoy: [41.04, 29.18],
-  sultanbeyli: [40.97, 29.27],
-  sultangazi: [41.11, 28.87],
-  gaziosmanpasa: [41.06, 28.91],
-  bayrampasa: [41.04, 28.9],
-  esenler: [41.04, 28.86],
-  gungoren: [41.02, 28.87],
-  bahcelievler: [41.0, 28.85],
-  kagithane: [41.08, 28.96],
-  beykoz: [41.14, 29.1],
-  sariyer: [41.17, 29.05],
-  arnavutkoy: [41.18, 28.74],
-  catalca: [41.14, 28.46],
-  sile: [41.17, 29.61],
-  silivri: [41.07, 28.25],
-  adalar: [40.87, 29.09],
+/** Stable pseudo-random offset so district pins do not sit on top of each other. */
+function hashSlug(value: string): number {
+  let hash = 2166136261
+  for (let index = 0; index < value.length; index += 1) {
+    hash ^= value.charCodeAt(index)
+    hash = Math.imul(hash, 16777619)
+  }
+  return hash >>> 0
+}
+
+function approximatePosition(property: Property): [number, number] | null {
+  const center = getCityCenter(property.city)
+  if (!center) return null
+  const hash = hashSlug(property.slug)
+  const angle = ((hash % 360) * Math.PI) / 180
+  // 350–900 m from the district centre: enough to separate pins, never enough
+  // to identify a building.
+  const radius = 0.0035 + (((hash >>> 9) % 1000) / 1000) * 0.0055
+  return [
+    center[0] + Math.cos(angle) * radius,
+    center[1] + Math.sin(angle) * radius * 0.72,
+  ]
 }
 
 type Libs = [typeof import("leaflet"), typeof import("react-leaflet")]
@@ -92,18 +74,16 @@ export function ListingsMap({
   const { MapContainer, TileLayer, Marker, Popup } = reactLeaflet
   const divIcon = leaflet.divIcon({
     className: "iskan-map-pin",
-    html: '<span style="display:block;width:14px;height:14px;border-radius:9999px;background:#147057;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3)"></span>',
+    html: '<span style="display:block;width:14px;height:14px;border-radius:9999px;background:#0b7075;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3)"></span>',
     iconSize: [14, 14],
     iconAnchor: [7, 7],
   })
 
   const markers = properties
     .map((p) => {
-      const pos = p.location
-        ? [p.location.lat, p.location.lng]
-        : CITY_CENTERS[p.city]
+      const pos = approximatePosition(p)
       if (!pos) return null
-      return { property: p, pos: pos as [number, number] }
+      return { property: p, pos }
     })
     .filter(Boolean) as { property: Property; pos: [number, number] }[]
 
@@ -157,6 +137,11 @@ export function ListingsMap({
           </Marker>
         ))}
       </MapContainer>
+      <p className="border-t border-slate-200/70 bg-white px-4 py-2.5 text-[11px] font-semibold text-slate-400">
+        {locale === "ar"
+          ? "المواقع تقريبية لحماية خصوصية المالك — العنوان الدقيق يُشارك بعد تأكيد المعاينة."
+          : "Locations are approximate to protect the owner's privacy — the exact address is shared after a viewing is confirmed."}
+      </p>
     </div>
   )
 }
