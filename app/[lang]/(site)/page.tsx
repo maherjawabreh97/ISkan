@@ -304,14 +304,7 @@ export default async function HomePage({
           <SectionHead
             title={dict.sections.featuredTitle}
             subtitle={dict.sections.featuredSubtitle}
-          >
-            <Link
-              href={`/${locale}/properties`}
-              className="inline-flex items-center gap-2 rounded-full bg-ink-900 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-ink-800"
-            >
-              {dict.common.viewAll}
-            </Link>
-          </SectionHead>
+          />
 
           {featured.length > 0 && (
             <Reveal delay={0} className="mb-6">
