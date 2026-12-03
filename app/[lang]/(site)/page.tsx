@@ -310,7 +310,6 @@ export default async function HomePage({
               className="inline-flex items-center gap-2 rounded-full bg-ink-900 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-ink-800"
             >
               {dict.common.viewAll}
-              <ArrowUpRight className="size-4 rtl:-scale-x-100" />
             </Link>
           </SectionHead>
 
