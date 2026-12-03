@@ -2,6 +2,7 @@ import Link from "next/link"
 import Image from "next/image"
 import type { ReactNode } from "react"
 import { notFound } from "next/navigation"
+import { SafeImage, IMAGE_FALLBACK_SRC } from "@/components/safe-image"
 import {
   ArrowUpRight,
   Award,
@@ -320,16 +321,14 @@ export default async function HomePage({
                 className="group relative grid overflow-hidden rounded-3xl bg-ink-950 text-white shadow-luxe lg:grid-cols-[1.15fr_1fr]"
               >
                 <div className="relative aspect-[16/10] lg:aspect-auto lg:min-h-[420px]">
-                  {featured[0].images[0] && (
-                    <Image
-                      src={featured[0].images[0]}
-                      alt={featured[0].name[locale]}
-                      fill
-                      priority
-                      sizes="(min-width: 1024px) 55vw, 100vw"
-                      className="object-cover transition duration-700 group-hover:scale-[1.03]"
-                    />
-                  )}
+                  <SafeImage
+                    src={featured[0].images[0] || IMAGE_FALLBACK_SRC}
+                    alt={featured[0].name[locale]}
+                    fill
+                    priority
+                    sizes="(min-width: 1024px) 55vw, 100vw"
+                    className="object-cover transition duration-700 group-hover:scale-[1.03]"
+                  />
                   <div className="absolute inset-0 bg-gradient-to-t from-ink-950/80 via-ink-950/20 to-transparent lg:bg-gradient-to-r lg:from-transparent lg:via-ink-950/10 lg:to-ink-950/70" />
                   <span className="absolute start-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-gold-400 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-ink-950">
                     <Award className="size-3.5" />

@@ -5,6 +5,7 @@ import Image from "next/image"
 import useEmblaCarousel from "embla-carousel-react"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { cn } from "@/lib/cn"
+import { SafeImage } from "@/components/safe-image"
 
 /**
  * Cards used to show `images[0]` and nothing else, so a listing with eight
@@ -81,7 +82,7 @@ export function PropertyCardGallery({
   if (slides.length === 1) {
     return (
       <div className="absolute inset-0">
-        <Image
+        <SafeImage
           src={slides[0]}
           alt={alt}
           fill
@@ -140,7 +141,7 @@ export function PropertyCardGallery({
               className="relative h-full min-w-0 flex-[0_0_100%]"
             >
               {index <= loadedThrough ? (
-                <Image
+                <SafeImage
                   src={src}
                   alt={index === 0 ? alt : ""}
                   fill

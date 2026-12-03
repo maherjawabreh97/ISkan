@@ -2,6 +2,7 @@
 
 import Link from "next/link"
 import Image from "next/image"
+import { SafeImage, IMAGE_FALLBACK_SRC } from "@/components/safe-image"
 import { Bath, BedDouble, MapPin, Ruler, Sofa } from "lucide-react"
 import type { Dictionary } from "@/lib/dictionaries/types"
 import type { Locale } from "@/lib/i18n"
@@ -82,8 +83,8 @@ export function PropertyListRow({
     >
       <div className="relative w-32 shrink-0 overflow-hidden bg-slate-100 sm:w-56">
         <div className="absolute inset-0">
-          <Image
-            src={property.images[0]}
+          <SafeImage
+            src={property.images[0] || IMAGE_FALLBACK_SRC}
             alt={`${name} — ${city}`}
             fill
             sizes="(min-width: 640px) 224px, 128px"

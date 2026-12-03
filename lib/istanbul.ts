@@ -49,6 +49,21 @@ export const CITY_CENTERS: Record<CityKey, [number, number]> = {
   umraniye: [41.016, 29.1],
   uskudar: [41.026, 29.015],
   zeytinburnu: [40.994, 28.909],
+  osmanbey: [41.048, 29.01],
+  levent: [41.076, 29.013],
+  etiler: [41.078, 29.023],
+  ortakoy: [41.048, 29.027],
+  akatlar: [41.07, 29.045],
+  taksim: [41.036, 28.985],
+  cihangir: [41.03, 28.985],
+  karakoy: [41.024, 28.974],
+  firuzaga: [41.028, 28.977],
+  harbiye: [41.046, 28.993],
+  nisantasi: [41.05, 28.996],
+  mecidiyekoy: [41.062, 28.995],
+  moda: [40.984, 29.024],
+  acibadem: [41.005, 29.07],
+  fikirtepe: [40.985, 29.063],
 }
 
 export function getCityCenter(city: CityKey): [number, number] | undefined {
