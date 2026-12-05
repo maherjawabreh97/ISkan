@@ -62,8 +62,8 @@ export default async function SafetyPage({ params }: PageProps) {
       icon: UserCheck,
       title: isAr ? "تحقق من المعلن والملكية" : "Verify the advertiser and ownership",
       body: isAr
-        ? "ابحث عن شارة «معلن موثّق»، واطلب رؤية سند الملكية (Tapu) أو تفويض البيع. لا ترسل صور هويتك أو كشوف حسابك عبر واتساب."
-        : "Look for the “Verified advertiser” badge and ask to see the title deed (Tapu) or a sales authorisation. Never send ID photos or bank statements over WhatsApp.",
+        ? "اطلب رؤية سند الملكية (Tapu) أو تفويض البيع، وقارن عنوان الإعلان مع الواقع. لا ترسل صور هويتك أو كشوف حسابك عبر واتساب."
+        : "Ask to see the title deed (Tapu) or a sales authorisation, and compare the listing address with the property itself. Never send ID photos or bank statements over WhatsApp.",
     },
     {
       icon: Flag,
@@ -121,18 +121,18 @@ export default async function SafetyPage({ params }: PageProps) {
           <ul className="mt-4 space-y-3">
             {(isAr
               ? [
-                  "قابل المعلن أو مندوب إسكان في المكتب أو في مكان عام أولاً.",
+                  "قابل المعلن في مكان عام أولاً.",
                   "اطلب رؤية العقار من الداخل وتأكد من رقمه وطابقه.",
                   "تحقق من هوية البائع وسند الملكية قبل دفع أي مبلغ.",
                   "لا توقّع على أوراق لا تفهمها، واطلب نسخة مترجمة عند الحاجة.",
-                  "ادفع فقط إلى حساب بنكي باسم المالك أو المكتب الموثّق، واحتفظ بالإيصال.",
+                  "ادفع فقط إلى حساب بنكي باسم المالك، واحتفظ بالإيصال.",
                 ]
               : [
-                  "Meet the advertiser or an Iskan representative at the office or a public place first.",
+                  "Meet the advertiser in a public place first.",
                   "View the property inside and confirm its number and floor.",
                   "Verify the seller's identity and the title deed before paying anything.",
                   "Do not sign documents you do not understand; ask for a translated copy.",
-                  "Pay only to a bank account in the owner's or the verified office's name, and keep the receipt.",
+                  "Pay only to a bank account in the owner's name, and keep the receipt.",
                 ]
             ).map((item) => (
               <li

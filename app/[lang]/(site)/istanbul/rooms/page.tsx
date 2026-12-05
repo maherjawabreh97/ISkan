@@ -16,8 +16,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       ? "اجار غرفة في اسطنبول | غرف للإيجار وسكنات مشتركة | إسكان"
       : "Rent a Room in Istanbul | Shared Housing & Rooms for Rent | Iskan",
     description: isAr
-      ? "ابحث عن اجار غرفة في اسطنبول: غرف للإيجار، سكنات مشتركة، سكن طلابي. إدراجات موثقة وأسعار شفافة. إسكان العقاري."
-      : "Find rent a room in Istanbul: rooms for rent, shared housing, student housing. Verified listings and transparent pricing. Iskan Real Estate.",
+      ? "ابحث عن اجار غرفة في اسطنبول: غرف للإيجار، سكنات مشتركة، سكن طلابي. إعلانات محدّثة وأسعار واضحة. إسكان."
+      : "Find rent a room in Istanbul: rooms for rent, shared housing, student housing. Up-to-date listings and clear prices. Iskan.",
     keywords: isAr
       ? ["اجار غرفة في اسطنبول", "غرف للإيجار اسطنبول", "سكنات في اسطنبول", "سكن مشترك اسطنبول", "سكن طلابي اسطنبول", "شقق للايجار في اسطنبول"]
       : ["rent a room in Istanbul", "rooms for rent Istanbul", "shared housing Istanbul", "student housing Istanbul", "apartments for rent Istanbul"],
@@ -35,12 +35,12 @@ const faqs = (locale: Locale) =>
   locale === "ar"
     ? [
         { q: "كم سعر اجار غرفة في اسطنبول؟", a: "يعتمد السعر على الحي، التأثيث، والقرب من النقل/الجامعات. غرف للإيجار في اسطنبول تبدأ من مبالغ متوسطة." },
-        { q: "هل يمكن العثور على غرفة مشتركة (roommate)؟", a: "نعم، كثير من الإعلانات مشتركة. تحقق من تفاصيل الإعلان أو تواصل مع المستشار." },
+        { q: "هل يمكن العثور على غرفة مشتركة (roommate)؟", a: "نعم، كثير من الإعلانات مشتركة. تحقق من تفاصيل الإعلان أو تواصل مع المعلن." },
         { q: "ما المستندات المطلوبة؟", a: "جواز سفر/إقامة، عقد إيجار، ودفعة أولى (إيجار + depozito)." },
       ]
     : [
         { q: "How much is rent for a room in Istanbul?", a: "It depends on district, furnishing and proximity to transport/universities. Room rents usually start at mid-range prices." },
-        { q: "Can I find a shared room (roommate)?", a: "Yes, many listings are shared. Check listing details or contact our consultant." },
+        { q: "Can I find a shared room (roommate)?", a: "Yes, many listings are shared. Check the listing details or contact the advertiser." },
         { q: "What documents are needed?", a: "Passport/residence permit, rental contract, and upfront payment (rent + deposit)." },
       ]
 
@@ -69,8 +69,8 @@ export default async function IstanbulRoomsPage({ params }: PageProps) {
           </h1>
           <p className="mt-4 text-base leading-8 text-white/75 sm:text-lg">
             {isAr
-              ? "ابحث عن غرف للإيجار في اسطنبول: سكنات مشتركة، غرف للطلاب، وخيارات بميزانيات مختلفة. إدراجات موثقة وأسعار شفافة."
-              : "Find rooms for rent in Istanbul: shared housing, student rooms, and options for different budgets. Verified listings and transparent pricing."}
+              ? "ابحث عن غرف للإيجار في اسطنبول: سكنات مشتركة، غرف للطلاب، وخيارات بميزانيات مختلفة. إعلانات محدّثة وأسعار واضحة."
+              : "Find rooms for rent in Istanbul: shared housing, student rooms, and options for different budgets. Up-to-date listings and clear prices."}
           </p>
           <div className="mt-8">
             <Link
@@ -90,7 +90,7 @@ export default async function IstanbulRoomsPage({ params }: PageProps) {
         <ul className="mt-4 space-y-2 text-sm leading-7 text-slate-600">
           <li>{isAr ? "• خيارات بميزانيات مختلفة (غرف مشتركة/مستقلة)." : "• Options for different budgets (shared/private rooms)."}</li>
           <li>{isAr ? "• قرب الجامعات ووسائل النقل." : "• Near universities and transport."}</li>
-          <li>{isAr ? "• إدراجات موثقة لتجنب الاحتيال." : "• Verified listings to avoid fraud."}</li>
+          <li>{isAr ? "• إعلانات محدّثة لتجنب الاحتيال." : "• Up-to-date listings to avoid fraud."}</li>
         </ul>
 
         <h2 className="mt-8 font-heading text-xl font-bold text-ink-900">

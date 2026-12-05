@@ -16,8 +16,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       ? "شقق للايجار في اسطنبول | سكنات واجار غرفة | إسكان"
       : "Apartments for Rent in Istanbul | Rooms & Student Housing | Iskan",
     description: isAr
-      ? "تصفح شقق للايجار في اسطنبول: سكنات طلابية، اجار غرفة، شقق عائلية. إدراجات موثقة وأسعار شفافة."
-      : "Browse apartments for rent in Istanbul: student housing, rooms for rent, family apartments. Verified listings and transparent pricing.",
+      ? "تصفح شقق للايجار في اسطنبول: سكنات طلابية، اجار غرفة، شقق عائلية. إعلانات محدّثة وأسعار واضحة."
+      : "Browse apartments for rent in Istanbul: student housing, rooms for rent, family apartments. Up-to-date listings and clear prices.",
     keywords: isAr
       ? ["شقق للايجار في اسطنبول", "اجار غرفة في اسطنبول", "سكنات في اسطنبول", "شقق للإيجار إسطنبول", "عقارات إسطنبول"]
       : ["apartments for rent in Istanbul", "rooms for rent in Istanbul", "housing in Istanbul", "Istanbul rental properties"],
@@ -69,8 +69,8 @@ export default async function IstanbulApartmentsPage({ params }: PageProps) {
           </h1>
           <p className="mt-4 text-base leading-8 text-white/75 sm:text-lg">
             {isAr
-              ? "تصفح شقق للايجار في اسطنبول: شقق عائلية، سكنات طلابية، وخيارات بميزانيات مختلفة. إدراجات موثقة وأسعار شفافة."
-              : "Browse apartments for rent in Istanbul: family apartments, student housing, and options for different budgets. Verified listings and transparent pricing."}
+              ? "تصفح شقق للايجار في اسطنبول: شقق عائلية، سكنات طلابية، وخيارات بميزانيات مختلفة. إعلانات محدّثة وأسعار واضحة."
+              : "Browse apartments for rent in Istanbul: family apartments, student housing, and options for different budgets. Up-to-date listings and clear prices."}
           </p>
           <div className="mt-8">
             <Link
@@ -90,7 +90,7 @@ export default async function IstanbulApartmentsPage({ params }: PageProps) {
         <ul className="mt-4 space-y-2 text-sm leading-7 text-slate-600">
           <li>{isAr ? "• خيارات عائلية وطلابية." : "• Family and student options."}</li>
           <li>{isAr ? "• أحياء مختلفة (باساكشهر، كاياشهر، بيليك دوزو...)." : "• Various districts (Basaksehir, Kayashehir, Beylikduzu...)."}</li>
-          <li>{isAr ? "• إدراجات موثقة." : "• Verified listings."}</li>
+          <li>{isAr ? "• إعلانات محدّثة." : "• Up-to-date listings."}</li>
         </ul>
 
         <h2 className="mt-8 font-heading text-xl font-bold text-ink-900">

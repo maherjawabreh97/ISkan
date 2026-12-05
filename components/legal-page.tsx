@@ -89,7 +89,7 @@ export function LegalPage({
       <section className="py-12 lg:py-16">
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
           <div className="rounded-[2rem] border border-slate-200/70 bg-white p-8 shadow-soft sm:p-12">
-            <p className="text-[15px] leading-8 text-slate-600">{doc.intro}</p>
+            <p className="text-[14px] sm:text-[15px] leading-8 text-slate-600">{doc.intro}</p>
 
             <div className="mt-10 space-y-8">
               {doc.sections.map((section) => (

@@ -46,7 +46,7 @@ export interface ListingsFilters {
   minBeds?: string
   furnished?: string
   bills?: string
-  people?: string
+  gender?: string
   university?: string
   purpose?: string
   favorites?: string
@@ -84,7 +84,7 @@ export function ListingsView({
   const [minBeds, setMinBeds] = useState(() => filters.minBeds ?? "all")
   const [furnished, setFurnished] = useState(() => filters.furnished ?? "all")
   const [bills, setBills] = useState(() => filters.bills ?? "all")
-  const [people, setPeople] = useState(() => filters.people ?? "all")
+  const [gender, setGender] = useState(() => filters.gender ?? "all")
   const [university, setUniversity] = useState(() => filters.university ?? "all")
   const [tab, setTab] = useState<Tab>(initialTab)
   const [quickFilters, setQuickFilters] = useState<Set<string>>(() => new Set())
@@ -203,7 +203,7 @@ export function ListingsView({
     if (minBeds !== "all") params.set("minBeds", minBeds)
     if (furnished !== "all") params.set("furnished", furnished)
     if (bills !== "all") params.set("bills", bills)
-    if (people !== "all") params.set("people", people)
+    if (gender !== "all") params.set("gender", gender)
     if (university !== "all") params.set("university", university)
     if (tab === "favorites") params.set("favorites", "1")
     if (tab === "sale" || tab === "rent") params.set("purpose", tab)
@@ -257,7 +257,7 @@ export function ListingsView({
       if (minBeds !== "all") params.set("minBeds", minBeds)
       if (furnished !== "all") params.set("furnished", furnished)
       if (bills !== "all") params.set("bills", bills)
-      if (people !== "all") params.set("people", people)
+      if (gender !== "all") params.set("gender", gender)
       if (university !== "all") params.set("university", university)
       if (tab === "favorites") params.set("favorites", "1")
       if (tab === "sale" || tab === "rent") params.set("purpose", tab)
@@ -276,7 +276,7 @@ export function ListingsView({
       router.replace(target, { scroll: false })
     }, 350)
     return () => clearTimeout(timer)
-  }, [q, city, type, sort, minPrice, maxPrice, minBeds, furnished, bills, people, university, tab, view, router, locale])
+  }, [q, city, type, sort, minPrice, maxPrice, minBeds, furnished, bills, gender, university, tab, view, router, locale])
 
   const filtered = useMemo(() => {
     const query = q.trim().toLowerCase()
@@ -326,11 +326,9 @@ export function ListingsView({
     if (bills !== "all") {
       list = list.filter((p) => (bills === "yes" ? p.billsIncluded === true : p.billsIncluded === false))
     }
-    if (people !== "all") {
-      const count = Number(people)
-      if (Number.isFinite(count) && count > 0) {
-        list = list.filter((p) => (p.peopleCount ?? 0) >= count)
-      }
+    if (gender !== "all") {
+      const audience = gender === "male" ? "youth" : "girls"
+      list = list.filter((p) => p.audience === audience)
     }
     if (university !== "all") {
       list = list.filter((p) => p.nearestUniversity === university)
@@ -358,7 +356,7 @@ export function ListingsView({
           new Date(b.dateAdded).getTime() - new Date(a.dateAdded).getTime(),
       )
     return sorted
-  }, [allProperties, favorites, q, city, type, sort, minPrice, maxPrice, minBeds, furnished, bills, people, university, tab, quickFilters, locale, dict])
+  }, [allProperties, favorites, q, city, type, sort, minPrice, maxPrice, minBeds, furnished, bills, gender, university, tab, quickFilters, locale, dict])
 
   const counts = useMemo(() => {
     const byPurpose = (purpose: string) =>
@@ -391,7 +389,7 @@ export function ListingsView({
   const hasActive =
     Boolean(q) || city !== "all" || type !== "all" || tab !== "all" ||
     Boolean(minPrice) || Boolean(maxPrice) || minBeds !== "all" ||
-    furnished !== "all" || bills !== "all" || people !== "all" ||
+    furnished !== "all" || bills !== "all" || gender !== "all" ||
     university !== "all" || quickFilters.size > 0
 
   const clearAll = () => {
@@ -404,7 +402,7 @@ export function ListingsView({
     setMinBeds("all")
     setFurnished("all")
     setBills("all")
-    setPeople("all")
+    setGender("all")
     setUniversity("all")
     setTab("all")
     setQuickFilters(new Set())
@@ -672,20 +670,18 @@ export function ListingsView({
           </div>
 
           <div>
-            <label className={labelCls} htmlFor="lv-people">
-              {locale === "ar" ? "عدد الأشخاص" : "People"}
+            <label className={labelCls} htmlFor="lv-gender">
+              {locale === "ar" ? "الجنس" : "Gender"}
             </label>
             <select
-              id="lv-people"
-              value={people}
-              onChange={(event) => setPeople(event.target.value)}
+              id="lv-gender"
+              value={gender}
+              onChange={(event) => setGender(event.target.value)}
               className={inputCls}
             >
               <option value="all">{dict.common.all}</option>
-              <option value="1">1+</option>
-              <option value="2">2+</option>
-              <option value="3">3+</option>
-              <option value="4">4+</option>
+              <option value="male">{locale === "ar" ? "ذكر" : "Male"}</option>
+              <option value="female">{locale === "ar" ? "أنثى" : "Female"}</option>
             </select>
           </div>
 

@@ -415,6 +415,45 @@ export async function deletePropertyAction(formData: FormData): Promise<void> {
   redirect(`/${lang}/admin/properties`)
 }
 
+/** Mark or unmark a single property as featured. */
+export async function setFeaturedAction(formData: FormData): Promise<void> {
+  const lang = langOf(formData)
+  await requireActionUser(lang, ["admin", "editor"])
+
+  const slug = text(formData, "slug")
+  const featured = checked(formData, "featured")
+  if (!slug) return
+
+  const property = await getStoredProperty(slug)
+  if (!property || property.featured === featured) return
+
+  await upsertProperty({ ...property, featured })
+  revalidatePath("/", "layout")
+}
+
+/** Mark or unmark several properties at once from the admin list. */
+export async function setFeaturedBulkAction(formData: FormData): Promise<void> {
+  const lang = langOf(formData)
+  await requireActionUser(lang, ["admin", "editor"])
+
+  const featured = checked(formData, "featured")
+  const slugs = formData
+    .getAll("slugs")
+    .map((value) => String(value).trim())
+    .filter(Boolean)
+  if (slugs.length === 0) return
+
+  let changed = false
+  for (const slug of slugs) {
+    const property = await getStoredProperty(slug)
+    if (!property || property.featured === featured) continue
+    await upsertProperty({ ...property, featured })
+    changed = true
+  }
+
+  if (changed) revalidatePath("/", "layout")
+}
+
 export async function saveUserAction(formData: FormData): Promise<void> {
   const lang = langOf(formData)
   await requireActionUser(lang, ["admin"])

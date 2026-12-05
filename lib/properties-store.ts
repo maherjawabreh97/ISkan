@@ -2,6 +2,7 @@ import { promises as fs } from "node:fs"
 import path from "node:path"
 import type { Property } from "./properties"
 import { properties as seedProperties, toPublicProperty } from "./properties"
+import { withMediaUrls } from "./media"
 import { getSupabase, hasSupabase } from "./supabase"
 
 const DATA_DIR = path.join(process.cwd(), "data")
@@ -49,9 +50,9 @@ export async function getAllProperties(): Promise<Property[]> {
       console.error("[properties] supabase select failed:", error.message)
       return []
     }
-    return (data ?? []).map((row) => row.data as Property)
+    return (data ?? []).map((row) => withMediaUrls(row.data as Property))
   }
-  return readAll()
+  return (await readAll()).map(withMediaUrls)
 }
 
 /**
@@ -81,13 +82,16 @@ export async function getStoredProperty(
       console.error("[properties] supabase select failed:", error.message)
       return undefined
     }
-    return (data?.data as Property | undefined) ?? undefined
+    if (!data?.data) return undefined
+    return withMediaUrls(data.data as Property)
   }
   const list = await readAll()
-  return list.find((property) => property.slug === slug)
+  const found = list.find((property) => property.slug === slug)
+  return found ? withMediaUrls(found) : undefined
 }
 
-export function upsertProperty(property: Property): Promise<Property> {
+export function upsertProperty(input: Property): Promise<Property> {
+  const property = withMediaUrls(input)
   if (hasSupabase()) {
     return (async () => {
       const { error } = await getSupabase()

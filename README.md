@@ -39,6 +39,7 @@ Copy `.env.example` to `.env` and adjust:
 | `SUPABASE_URL` | Supabase project URL. Set together with the key below to switch storage to Supabase. |
 | `SUPABASE_SERVICE_ROLE_KEY` | Server-only Supabase key (bypasses RLS). Never expose it to the browser. |
 | `SUPABASE_BUCKET` | Storage bucket for images. Default `property-images`. |
+| `MEDIA_PUBLIC_URL` | Public media host (`https://media.iskantr.com`). When unset, raw Supabase URLs are used. |
 
 ## Data & images
 
@@ -60,9 +61,13 @@ files. Switching does not change any UI or routes.
 > Switching to Supabase starts from an empty database, so run the migration in
 > step 4 first — otherwise the site will show no listings until you re-add them.
 
-Works on Vercel/serverless as well as a VPS. Uploaded images live in the bucket
-and are served from `https://<project>.supabase.co` (already allowed in
-`next.config.ts`).
+Works on Vercel/serverless as well as a VPS. Uploaded images live in the bucket,
+but production serves them through `media.iskantr.com` — a small Cloudflare
+Worker defined in `wrangler.media.jsonc` and `workers/media-proxy.js` that hides
+the raw Supabase host and adds long-lived caching. Public links look like
+`https://media.iskantr.com/property-images/<file>`. Deploy it once with
+`npm run deploy:media` (the main app reads the host from `MEDIA_PUBLIC_URL`).
+Re-run that command whenever you change the bucket or the public host.
 
 ### Mode B — local files (default when Supabase is not configured)
 

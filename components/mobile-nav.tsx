@@ -10,6 +10,7 @@ import {
   GraduationCap,
   Heart,
   Home,
+  Info,
   LogIn,
   Menu,
   Phone,
@@ -20,6 +21,7 @@ import {
 import type { Dictionary } from "@/lib/dictionaries/types"
 import type { Locale } from "@/lib/i18n"
 import { site } from "@/lib/site"
+import { buildWhatsAppHref, getWhatsAppContext } from "@/lib/whatsapp"
 import { CurrencySwitcher } from "./currency-switcher"
 import { LanguageSwitcher } from "./language-switcher"
 import { Logo } from "./logo"
@@ -72,6 +74,7 @@ export function MobileNav({
   const links = [
     { label: dict.nav.home, href: `/${locale}`, icon: Home },
     { label: dict.nav.properties, href: `/${locale}/properties`, icon: Building2 },
+    { label: dict.nav.about, href: `/${locale}/about`, icon: Info },
     { label: dict.common.favorites, href: `/${locale}/properties?favorites=1`, icon: Heart },
     accountEntry,
     { label: dict.report.title, href: `/${locale}/report`, icon: FlagIcon },
@@ -176,7 +179,11 @@ export function MobileNav({
                   </Link>
                 ))}
                 <a
-                  href={`https://wa.me/${site.phoneHref.replace(/[^0-9]/g, "")}`}
+                  href={buildWhatsAppHref(
+                    site.phoneHref,
+                    locale,
+                    getWhatsAppContext(pathname, locale),
+                  )}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center justify-center gap-2 rounded-2xl bg-gold-400 px-5 py-3.5 text-sm font-extrabold text-ink-950 transition active:scale-[0.98]"

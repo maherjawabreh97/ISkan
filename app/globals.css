@@ -501,6 +501,15 @@ button:disabled,
  *   every frame while the parallax moves.
  */
 @media (max-width: 767px) {
+  /*
+   * Phones: dial the whole rem scale down a touch (16px -> 15px) so type,
+   * spacing and container widths all read lighter on a small screen. Using a
+   * percentage keeps the browser's own text-size preference intact.
+   */
+  html {
+    font-size: 93.75%;
+  }
+
   .reveal {
     transform: none !important;
   }

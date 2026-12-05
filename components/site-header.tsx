@@ -1,6 +1,6 @@
 "use client"
 
-import { Home, Building2, Plus } from "lucide-react"
+import { Home, Building2, Info, Plus } from "lucide-react"
 import Link from "next/link"
 import type { Dictionary } from "@/lib/dictionaries/types"
 import type { Locale } from "@/lib/i18n"
@@ -23,6 +23,7 @@ export function SiteHeader({
   const navItems = [
     { icon: Home, label: dict.nav.home, href: `/${locale}` },
     { icon: Building2, label: dict.nav.properties, href: `/${locale}/properties` },
+    { icon: Info, label: dict.nav.about, href: `/${locale}/about` },
   ]
 
   return (

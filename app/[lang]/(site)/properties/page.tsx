@@ -4,7 +4,7 @@ import { ChevronLeft, ChevronRight, Plus } from "lucide-react"
 import { ListingsView, type ListingsFilters } from "@/components/listings-view"
 import { RecentlyViewed } from "@/components/recently-viewed"
 import { QuickRequestForm } from "@/components/quick-request-form"
-import { CostCalculator } from "@/components/cost-calculator"
+
 import { getDictionary, hasLocale, type Locale } from "@/lib/i18n"
 import { getProperties } from "@/lib/properties-store"
 
@@ -62,7 +62,7 @@ export default async function PropertiesPage({
     minBeds: first(query.minBeds),
     furnished: first(query.furnished),
     bills: first(query.bills),
-    people: first(query.people),
+    gender: first(query.gender),
     university: first(query.university),
     purpose: first(query.purpose),
     favorites: first(query.favorites),
@@ -144,13 +144,10 @@ export default async function PropertiesPage({
             className="mt-12"
           />
 
-          <div className="mt-10 grid gap-4 lg:grid-cols-2">
-            <QuickRequestForm locale={locale} />
-            <CostCalculator locale={locale} />
-          </div>
+          <QuickRequestForm locale={locale} />
 
-          {/* Tools that help a visitor decide — matcher, calculator, market data. */}
-          <div className="mt-10 grid gap-3 sm:grid-cols-3">
+          {/* Tools that help a visitor decide — matcher and market data. */}
+          <div className="mt-10 grid gap-3 sm:grid-cols-2">
             <Link
               href={`/${locale}/match`}
               className="group rounded-2xl bg-white p-5 ring-1 ring-slate-200/70 transition hover:-translate-y-0.5 hover:ring-brand-300 hover:shadow-md"
@@ -162,19 +159,6 @@ export default async function PropertiesPage({
                 {locale === "ar"
                   ? "ثلاثة أسئلة سريعة للوصول للعقار المناسب."
                   : "Three quick questions to reach the right property."}
-              </p>
-            </Link>
-            <Link
-              href={`/${locale}/calculator`}
-              className="group rounded-2xl bg-white p-5 ring-1 ring-slate-200/70 transition hover:-translate-y-0.5 hover:ring-brand-300 hover:shadow-md"
-            >
-              <p className="font-heading text-sm font-bold text-ink-900 group-hover:text-brand-700">
-                {locale === "ar" ? "حاسبة الاستثمار" : "Investment calculator"}
-              </p>
-              <p className="mt-1 text-xs leading-5 text-slate-500">
-                {locale === "ar"
-                  ? "احسب العائد والدفعة الشهرية."
-                  : "Work out yield and monthly payment."}
               </p>
             </Link>
             <Link

@@ -22,7 +22,7 @@ export default async function MatchPage({
       <h1 className="mt-4 font-heading text-2xl font-bold text-ink-900 sm:text-3xl">
         {isAr ? "ابحث عن عقار يناسبك" : "Find a property that suits you"}
       </h1>
-      <p className="mt-3 max-w-xl text-[15px] leading-7 text-slate-600">
+      <p className="mt-3 max-w-xl text-[14px] sm:text-[15px] leading-7 text-slate-600">
         {isAr
           ? "أجب عن ثلاثة أسئلة سريعة وسنعرض لك العقارات المناسبة خلال 30 ثانية."
           : "Answer three quick questions and we will show you the matching properties in 30 seconds."}
@@ -38,12 +38,6 @@ export default async function MatchPage({
           className="inline-flex items-center gap-2 rounded-full border border-slate-300 px-6 py-3 text-sm font-bold text-ink-900 transition hover:border-brand-400"
         >
           {isAr ? "تصفح كل العقارات" : "Browse all properties"}
-        </Link>
-        <Link
-          href={`/${locale}/calculator`}
-          className="inline-flex items-center gap-2 rounded-full border border-slate-300 px-6 py-3 text-sm font-bold text-ink-900 transition hover:border-brand-400"
-        >
-          {isAr ? "حاسبة الاستثمار" : "Investment calculator"}
         </Link>
       </div>
     </section>

@@ -81,6 +81,9 @@ export interface AdminDict {
     deleted: string
     saved: string
     citizenship: string
+    featuredMark: string
+    featuredUnmark: string
+    featuredBulkHint: string
   }
   submissions: {
     title: string
@@ -366,6 +369,10 @@ const ar: AdminDict = {
     deleted: "تم حذف العقار.",
     saved: "تم حفظ العقار.",
     citizenship: "الجنسية",
+    featuredMark: "إضافة للمميّز",
+    featuredUnmark: "إزالة من المميّز",
+    featuredBulkHint:
+      "حدّد عقاراً أو أكثر من الجدول ثم اختر إضافة أو إزالة من المميّز. العقارات المميّزة تظهر في قسم «عقارات مميزة» بالصفحة الرئيسية.",
   },
   submissions: {
     title: "طلبات الإعلانات",
@@ -674,6 +681,10 @@ const en: AdminDict = {
     deleted: "Property deleted.",
     saved: "Property saved.",
     citizenship: "Citizenship",
+    featuredMark: "Mark as featured",
+    featuredUnmark: "Remove from featured",
+    featuredBulkHint:
+      "Select one or more listings in the table, then mark or unmark them as featured. Featured listings appear in the homepage featured section.",
   },
   submissions: {
     title: "Listing requests",

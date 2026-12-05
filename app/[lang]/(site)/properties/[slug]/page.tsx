@@ -35,7 +35,7 @@ import { TrackPropertyView } from "@/components/track-property-view"
 import { RecentlyViewed } from "@/components/recently-viewed"
 import { getDictionary, hasLocale, type Locale } from "@/lib/i18n"
 import { formatPrice } from "@/lib/format"
-import { getAccountById, getListingOwner } from "@/lib/accounts"
+import { getListingOwner } from "@/lib/accounts"
 import { getProperties, getStoredProperty } from "@/lib/properties-store"
 import { normalizePhone, toPublicProperty } from "@/lib/properties"
 import { defaultRentAdvertiser } from "@/lib/default-advertiser"
@@ -197,10 +197,10 @@ export default async function PropertyDetailPage({ params }: PageProps) {
     property.advertiser ??
     (property.purpose === "rent" ? defaultRentAdvertiser : undefined)
   const isOfficeAdvertiser = advertiser
-    ? /^(إسكان العقارية|اسكان العقارية|Iskan Real Estate|iskan)$/i.test(
+    ? /^(إسكان|اسكان|إسكان العقارية|اسكان العقارية|Iskan|Iskan Rentals|Iskan Real Estate)$/i.test(
         advertiser.name.ar,
       ) ||
-      /^(إسكان العقارية|اسكان العقارية|Iskan Real Estate|iskan)$/i.test(
+      /^(إسكان|اسكان|إسكان العقارية|اسكان العقارية|Iskan|Iskan Rentals|Iskan Real Estate)$/i.test(
         advertiser.name.en,
       )
     : false
@@ -210,17 +210,12 @@ export default async function PropertyDetailPage({ params }: PageProps) {
    * would be serialized into the RSC payload and readable by any visitor.
    */
   const ownership = await getListingOwner(property.slug)
-  const ownerAccount = ownership
-    ? await getAccountById(ownership.ownerId)
-    : null
-  const verifiedAdvertiser =
-    ownerAccount?.status === "active" && Boolean(ownerAccount.verifiedAt)
   const canReport = Boolean(ownership) && !isOfficeAdvertiser
 
   /** The single contact identity shown on the page. */
   const contact = advertiser
     ? {
-        name: advertiser.name[locale],
+        name: isOfficeAdvertiser ? dict.brand.name : advertiser.name[locale],
         label: dict.common.advertiser,
         whatsapp: normalizePhone(advertiser.whatsapp),
         phone: normalizePhone(advertiser.phone || advertiser.whatsapp),
@@ -228,7 +223,7 @@ export default async function PropertyDetailPage({ params }: PageProps) {
         isOffice: isOfficeAdvertiser,
       }
     : {
-        name: property.agent.name[locale],
+        name: dict.brand.name,
         label: dict.common.agent,
         whatsapp: normalizePhone(property.agent.phone),
         phone: normalizePhone(property.agent.phone),
@@ -236,11 +231,11 @@ export default async function PropertyDetailPage({ params }: PageProps) {
         isOffice: true,
       }
 
-  const whatsappHref = `https://wa.me/${contact.whatsapp}?text=${encodeURIComponent(
+  const whatsappMessage =
     locale === "ar"
-      ? `مرحباً إسكان، شاهدت الإعلان: ${name} (مرجع: ${property.referenceNo ?? slug}) في ${city}. الرابط: https://iskantr.com/${locale}/properties/${slug}. أرغب بترتيب معاينة ومعرفة التفاصيل.`
-      : `Hello Iskan! I saw this listing: ${name} (ref: ${property.referenceNo ?? slug}) in ${city}. Link: https://iskantr.com/${locale}/properties/${slug}. I'd like to arrange a viewing and get more details.`,
-  )}`
+      ? `مرحباً إسكان، أرغب بالاستفسار عن العقار: ${name} (مرجع: ${property.referenceNo ?? slug}) في ${city}. الرابط: https://iskantr.com/${locale}/properties/${slug}`
+      : `Hello Iskan, I'd like to ask about the property: ${name} (ref: ${property.referenceNo ?? slug}) in ${city}. Link: https://iskantr.com/${locale}/properties/${slug}`
+  const whatsappHref = `https://wa.me/${contact.whatsapp}?text=${encodeURIComponent(whatsappMessage)}`
 
   const allProperties = await getProperties()
 
@@ -288,8 +283,8 @@ export default async function PropertyDetailPage({ params }: PageProps) {
       unitCode: "MTK",
     },
     provider: {
-      "@type": "RealEstateAgent",
-      name: "Iskan Real Estate",
+      "@type": "Organization",
+      name: "Iskan",
       url: "https://iskantr.com",
     },
   }
@@ -406,7 +401,7 @@ export default async function PropertyDetailPage({ params }: PageProps) {
 
               <div className="mt-6 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200/70 sm:p-8">
                 <SectionTitle>{dict.common.description}</SectionTitle>
-                <p className="mt-4 whitespace-pre-line text-[15px] leading-8 text-slate-600">
+                <p className="mt-4 whitespace-pre-line text-[14px] sm:text-[15px] leading-8 text-slate-600">
                   {property.description[locale]}
                 </p>
               </div>
@@ -419,7 +414,7 @@ export default async function PropertyDetailPage({ params }: PageProps) {
                       {dict.common.requirements}
                     </h2>
                   </div>
-                  <p className="mt-4 whitespace-pre-line text-[15px] leading-8 text-amber-900/90">
+                  <p className="mt-4 whitespace-pre-line text-[14px] sm:text-[15px] leading-8 text-amber-900/90">
                     {property.requirements[locale]}
                   </p>
                 </div>
@@ -759,12 +754,6 @@ export default async function PropertyDetailPage({ params }: PageProps) {
                     <p className="mt-0.5 truncate font-heading text-lg font-bold text-ink-900">
                       {contact.name}
                     </p>
-                    {verifiedAdvertiser && (
-                      <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700 ring-1 ring-emerald-200">
-                        <ShieldCheck className="size-3" />
-                        {dict.common.verifiedAdvertiser}
-                      </span>
-                    )}
                   </div>
                 </div>
 

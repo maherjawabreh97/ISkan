@@ -1,5 +1,6 @@
 import crypto from "node:crypto"
 import { getCloudflareContext } from "@opennextjs/cloudflare"
+import { mediaUrl } from "./media"
 import type { Submission, SubmissionInput, SubmissionStatus } from "./submissions"
 
 /**
@@ -61,6 +62,8 @@ function rowToSubmission(row: SubmissionRow): Submission | null {
     const parsed = JSON.parse(row.data) as Submission
     return {
       ...parsed,
+      images: parsed.images.map(mediaUrl),
+      videos: parsed.videos?.map(mediaUrl),
       id: row.id,
       status: row.status as SubmissionStatus,
       createdAt: row.created_at,
@@ -91,6 +94,8 @@ export async function createSubmission(
   const now = Date.now()
   const submission: Submission = {
     ...input,
+    images: input.images.map(mediaUrl),
+    videos: input.videos?.map(mediaUrl),
     id: crypto.randomUUID(),
     status: "pending",
     createdAt: now,

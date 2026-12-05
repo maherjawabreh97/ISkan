@@ -100,11 +100,54 @@ export interface Property {
  * district centre from `lib/istanbul.ts` instead, and the address is released
  * to a visitor only after a viewing is arranged.
  */
+/**
+ * Older rows stored the previous office-style name. Public output replaces it
+ * with the platform identity so no visitor-facing payload keeps the old wording.
+ */
+const LEGACY_OFFICE_NAME =
+  /^(إسكان|اسكان|إسكان العقارية|اسكان العقارية|Iskan|Iskan Rentals|Iskan Real Estate)$/i
+const PLATFORM_NAME = { en: "Iskan", ar: "إسكان" }
+
+function isLegacyOfficeName(name: { en?: string; ar?: string }): boolean {
+  return LEGACY_OFFICE_NAME.test(name.ar ?? "") || LEGACY_OFFICE_NAME.test(name.en ?? "")
+}
+
+/*
+ * Strip pictographs/emoji from public titles. Listings imported from
+ * free-form sources sometimes carry a "🏡" prefix; clean, plain titles read
+ * better and keep headings honestly in the listing's own language.
+ */
+const EMOJI_RE =
+  /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2190}-\u{21FF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}\u{20E3}]/gu
+
+function stripEmoji(value: string): string {
+  return value.replace(EMOJI_RE, "").replace(/\s{2,}/g, " ").trim()
+}
+
+function cleanLocalizedString(name: LocalizedString): LocalizedString {
+  return { en: stripEmoji(name.en ?? ""), ar: stripEmoji(name.ar ?? "") }
+}
+
 export function toPublicProperty(property: Property): Property {
   return {
     ...property,
+    name: cleanLocalizedString(property.name),
     address: { en: "", ar: "" },
     location: undefined,
+    agent: {
+      ...property.agent,
+      name: isLegacyOfficeName(property.agent.name)
+        ? PLATFORM_NAME
+        : property.agent.name,
+      role:
+        property.agent.role === "real-estate"
+          ? "platform"
+          : property.agent.role,
+    },
+    advertiser:
+      property.advertiser && isLegacyOfficeName(property.advertiser.name)
+        ? { ...property.advertiser, name: PLATFORM_NAME }
+        : property.advertiser,
   }
 }
 
@@ -123,8 +166,8 @@ const maveraImages = Array.from(
 )
 
 export const office = {
-  name: { en: "Iskan Real Estate", ar: "إسكان العقارية" },
-  role: "real-estate",
+  name: { en: "Iskan", ar: "إسكان" },
+  role: "platform",
   phone: "+905432466309",
   email: "Iskanrealestatetr@gmail.com",
 }

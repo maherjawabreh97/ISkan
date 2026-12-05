@@ -2,6 +2,7 @@ import { promises as fs } from "node:fs"
 import path from "node:path"
 import crypto from "node:crypto"
 import { stripImageMetadata } from "./image-metadata"
+import { mediaUrl, storagePathFromMediaUrl } from "./media"
 import { getSupabase, hasSupabase, SUPABASE_BUCKET } from "./supabase"
 
 const UPLOAD_DIR = path.join(process.cwd(), "public", "uploads")
@@ -69,18 +70,6 @@ function sniffImageType(bytes: Buffer): string | null {
   return null
 }
 
-/**
- * Extract the object path from a Supabase Storage public URL, e.g.
- * `https://x.supabase.co/storage/v1/object/public/property-images/a/b.jpg`
- * returns `a/b.jpg`.
- */
-function storagePathFromUrl(url: string): string | null {
-  const marker = `/storage/v1/object/public/${SUPABASE_BUCKET}/`
-  const index = url.indexOf(marker)
-  if (index === -1) return null
-  return decodeURIComponent(url.slice(index + marker.length))
-}
-
 interface ValidatedFile {
   bytes: Buffer
   type: string
@@ -117,7 +106,7 @@ export async function saveUploads(files: File[]): Promise<string[]> {
         continue
       }
       const { data } = supabase.storage.from(SUPABASE_BUCKET).getPublicUrl(name)
-      urls.push(data.publicUrl)
+      urls.push(mediaUrl(data.publicUrl))
     }
     return urls
   }
@@ -134,7 +123,7 @@ export async function saveUploads(files: File[]): Promise<string[]> {
 
 export async function deleteUpload(url: string): Promise<void> {
   if (hasSupabase()) {
-    const objectPath = storagePathFromUrl(url)
+    const objectPath = storagePathFromMediaUrl(url)
     if (objectPath) {
       const { error } = await getSupabase()
         .storage.from(SUPABASE_BUCKET)

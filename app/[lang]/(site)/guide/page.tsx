@@ -38,13 +38,13 @@ export default async function GuidePage({ params }: PageProps) {
 
   const articles = isAr
     ? [
-        { title: "سكنات في اسطنبول", body: "ابحث عن سكنات في اسطنبول: سكن طلابي، شقق للايجار، اجار غرفة. إدراجات موثقة وأسعار شفافة.", href: `/${locale}/istanbul/student-housing` },
+        { title: "سكنات في اسطنبول", body: "ابحث عن سكنات في اسطنبول: سكن طلابي، شقق للايجار، اجار غرفة. إعلانات محدّثة وأسعار واضحة.", href: `/${locale}/istanbul/student-housing` },
         { title: "اجار غرفة في اسطنبول", body: "نصائح للعثور على غرف للإيجار في اسطنبول، وما يجب التحقق منه قبل الدفع.", href: `/${locale}/istanbul/rooms` },
         { title: "شقق للايجار في اسطنبول", body: "كيف تختار شقة للإيجار في اسطنبول حسب الحي، المساحة، والميزانية.", href: `/${locale}/istanbul/apartments` },
         { title: "التعامل الآمن", body: "كيف تتجنب الاحتيال وتحقق من المعلن قبل دفع أي مبلغ.", href: `/${locale}/safety` },
       ]
     : [
-        { title: "Housing in Istanbul", body: "Find housing in Istanbul: student housing, apartments for rent, rooms for rent. Verified listings and transparent pricing.", href: `/${locale}/istanbul/student-housing` },
+        { title: "Housing in Istanbul", body: "Find housing in Istanbul: student housing, apartments for rent, rooms for rent. Up-to-date listings and clear prices.", href: `/${locale}/istanbul/student-housing` },
         { title: "Rent a Room in Istanbul", body: "Tips for finding rooms for rent in Istanbul and what to verify before paying.", href: `/${locale}/istanbul/rooms` },
         { title: "Apartments for Rent in Istanbul", body: "How to choose an apartment for rent in Istanbul by district, size and budget.", href: `/${locale}/istanbul/apartments` },
         { title: "Safe Viewing", body: "How to avoid fraud and verify the advertiser before paying.", href: `/${locale}/safety` },
@@ -93,7 +93,7 @@ export default async function GuidePage({ params }: PageProps) {
           title: "تكلفة المعيشة في إسطنبول",
           steps: [
             "احسب الإيجار + الفواتير + المواصلات + الإنترنت + المصاريف اليومية.",
-            "استخدم حاسبة التكلفة في صفحة العقارات لتقدير الدفعة الأولى.",
+            "احسب الدفعة الأولى بنفسك: الإيجار + الوديعة + العمولة + فواتير الشهر الأول.",
             "المناطق البعيدة عن المركز قد تكون أرخص لكن المواصلات تزيد التكلفة.",
             "اسأل عن تكلفة التدفئة في الشتاء؛ قد تكون مرتفعة في بعض الشقق.",
           ],
@@ -141,7 +141,7 @@ export default async function GuidePage({ params }: PageProps) {
           title: "Cost of living in Istanbul",
           steps: [
             "Budget for rent + bills + transport + internet + daily expenses.",
-            "Use the cost calculator on the listings page to estimate your first payment.",
+            "Estimate the first payment yourself: rent + deposit + commission + first-month bills.",
             "Cheaper outer districts can cost more in daily transport.",
             "Ask about winter heating costs; some apartments are expensive to heat.",
           ],

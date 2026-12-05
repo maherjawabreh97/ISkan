@@ -43,6 +43,11 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "*.supabase.co",
       },
+      {
+        // Uploaded media is proxied through our own Cloudflare Worker.
+        protocol: "https",
+        hostname: "media.iskantr.com",
+      },
     ],
   },
   async headers() {

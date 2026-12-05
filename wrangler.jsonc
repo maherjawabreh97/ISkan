@@ -44,6 +44,9 @@
     // secret (wrangler secret put SUPABASE_SERVICE_ROLE_KEY).
     "SUPABASE_URL": "https://wirqjuezrnhjiblhbzvg.supabase.co",
     "SUPABASE_BUCKET": "property-images",
+    // Public URL for uploaded media, served by the separate `iskan-media`
+    // Worker (wrangler.media.jsonc). Keeps the raw Supabase host out of links.
+    "MEDIA_PUBLIC_URL": "https://media.iskantr.com",
     // Ban an IP after this many failed sign-ins (3 = allow two, ban on the third).
     "ADMIN_MAX_LOGIN_FAILURES": "3",
     // How long a ban lasts, in hours (0 = permanent).
@@ -53,9 +56,9 @@
     // Sender shown on verification emails. `iskantr.com` is verified in Resend
     // (SPF and DKIM), so this reaches every recipient. The pending inbound MX
     // is only for receiving mail and does not affect sending.
-    "RESEND_FROM": "Iskan Real Estate | iskantr.com <noreply@iskantr.com>",
+    "RESEND_FROM": "Iskan | iskantr.com <noreply@iskantr.com>",
     // Where replies to a verification code should land. The sending address is
     // deliberately a no-reply one, so without this a reply would go nowhere.
-    "RESEND_REPLY_TO": "Iskan Real Estate <Iskanrealestatetr@gmail.com>",
+    "RESEND_REPLY_TO": "Iskan <Iskanrealestatetr@gmail.com>",
   }
 }

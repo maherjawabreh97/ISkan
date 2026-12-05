@@ -1,4 +1,5 @@
 import crypto from "node:crypto"
+import { isStoredMediaUrl, mediaUrl } from "./media"
 import { getSupabase, hasSupabase, SUPABASE_BUCKET } from "./supabase"
 
 /**
@@ -60,7 +61,7 @@ export async function createVideoUploadTarget(
     .from(SUPABASE_BUCKET)
     .getPublicUrl(objectPath)
 
-  return { uploadUrl, publicUrl: publicData.publicUrl, path: objectPath }
+  return { uploadUrl, publicUrl: mediaUrl(publicData.publicUrl), path: objectPath }
 }
 
 export type VideoSignResult =
@@ -109,10 +110,7 @@ export async function signVideoUpload(body: {
  */
 export function isStoredVideoUrl(url: string): boolean {
   if (!url) return false
-  const isBucket =
-    /^https:\/\/[a-z0-9-]+\.supabase\.co\/storage\/v1\/object\/public\//i.test(
-      url,
-    ) || url.startsWith("/uploads/")
+  const isBucket = isStoredMediaUrl(url) || url.startsWith("/uploads/")
   if (!isBucket) return false
   return /\.(mp4|webm|mov|m4v)(?:[?#]|$)/i.test(url)
 }

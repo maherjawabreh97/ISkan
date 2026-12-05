@@ -83,7 +83,7 @@ export default async function DistrictPage({ params }: PageProps) {
         },
         {
           q: `هل توجد غرف مفروشة للإيجار في ${name}؟`,
-          a: "نعم، يمكن تصفية النتائج حسب مفروش/غير مفروش، شامل الفواتير، وعدد الأشخاص من صفحة العقارات.",
+          a: "نعم، يمكن تصفية النتائج حسب مفروش/غير مفروش، شامل الفواتير، والجنس (ذكر/أنثى) من صفحة العقارات.",
         },
         {
           q: `هل ${name} مناسبة للطلاب؟`,
@@ -97,7 +97,7 @@ export default async function DistrictPage({ params }: PageProps) {
         },
         {
           q: `Are furnished rooms available in ${name}?`,
-          a: "Yes. Use the furnished, bills included and people filters on the listings page.",
+          a: "Yes. Use the furnished, bills included and gender filters on the listings page.",
         },
         {
           q: `Is ${name} good for students?`,

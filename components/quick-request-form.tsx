@@ -13,8 +13,8 @@ export function QuickRequestForm({ locale }: { locale: string }) {
   const submit = (e: React.FormEvent) => {
     e.preventDefault()
     const msg = isAr
-      ? `طلب سريع:\nالميزانية: ${budget}\nالحي: ${district}\nتاريخ الدخول: ${moveIn}\nالهاتف: ${phone}`
-      : `Quick request:\nBudget: ${budget}\nDistrict: ${district}\nMove-in: ${moveIn}\nPhone: ${phone}`
+      ? `مرحباً إسكان، أرغب بالاستفسار عبر نموذج الطلب السريع:\nالميزانية: ${budget}\nالحي: ${district}\nتاريخ الدخول: ${moveIn}\nالهاتف: ${phone}`
+      : `Hello Iskan, I'd like to ask through the quick request form:\nBudget: ${budget}\nDistrict: ${district}\nMove-in: ${moveIn}\nPhone: ${phone}`
     window.open(
       `https://wa.me/905432466309?text=${encodeURIComponent(msg)}`,
       "_blank",

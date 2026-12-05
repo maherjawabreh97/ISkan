@@ -13,11 +13,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const isAr = locale === "ar"
   return {
     title: isAr
-      ? "سكنات في اسطنبول | سكن طلابي موثّق | إسكان"
-      : "Housing in Istanbul | Verified Student Housing | Iskan",
+      ? "سكنات في اسطنبول | سكن طلابي قرب الجامعات | إسكان"
+      : "Housing in Istanbul | Student Housing Near Universities | Iskan",
     description: isAr
-      ? "ابحث عن سكنات في اسطنبول: سكن طلابي، شقق للايجار، اجار غرفة. إدراجات موثقة وأسعار شفافة."
-      : "Find housing in Istanbul: student housing, apartments for rent, rooms for rent. Verified listings and transparent pricing.",
+      ? "ابحث عن سكنات في اسطنبول: سكن طلابي، شقق للايجار، اجار غرفة. إعلانات محدّثة وأسعار واضحة."
+      : "Find housing in Istanbul: student housing, apartments for rent, rooms for rent. Up-to-date listings and clear prices.",
     keywords: isAr
       ? ["سكنات في اسطنبول", "سكن طلابي في اسطنبول", "شقق للايجار في اسطنبول", "اجار غرفة في اسطنبول", "سكنات للطلاب اسطنبول"]
       : ["housing in Istanbul", "student housing Istanbul", "apartments for rent in Istanbul", "rooms for rent in Istanbul"],
@@ -34,13 +34,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 const faqs = (locale: Locale) =>
   locale === "ar"
     ? [
-        { q: "أين أجد سكنات في اسطنبول للطلاب؟", a: "تصفح سكنات في اسطنبول قرب الجامعات، مع إدراجات موثقة وأسعار شفافة." },
-        { q: "هل توجد شقق للايجار في اسطنبول للطلاب؟", a: "نعم، نوفر شقق للايجار في اسطنبول وسكنات طلابية." },
+        { q: "أين أجد سكنات في اسطنبول للطلاب؟", a: "تصفح سكنات في اسطنبول قرب الجامعات، مع تفاصيل وأسعار واضحة في كل إعلان." },
+        { q: "هل توجد شقق للايجار في اسطنبول للطلاب؟", a: "نعم، نعرض شققاً للايجار في اسطنبول وسكناً طلابياً." },
         { q: "كم سعر اجار غرفة في اسطنبول؟", a: "يعتمد على الحي والقرب من الجامعة. غرف للإيجار في اسطنبول تبدأ من مبالغ متوسطة." },
       ]
     : [
-        { q: "Where can I find student housing in Istanbul?", a: "Browse student housing in Istanbul near universities, with verified listings and transparent pricing." },
-        { q: "Are there apartments for rent in Istanbul for students?", a: "Yes — we offer apartments for rent in Istanbul and student housing." },
+        { q: "Where can I find student housing in Istanbul?", a: "Browse student housing in Istanbul near universities, with clear details and prices in every listing." },
+        { q: "Are there apartments for rent in Istanbul for students?", a: "Yes — we list apartments for rent in Istanbul and student housing." },
         { q: "How much is rent for a room in Istanbul?", a: "It depends on district and proximity to university. Room rents usually start at mid-range prices." },
       ]
 
@@ -69,8 +69,8 @@ export default async function IstanbulStudentHousingPage({ params }: PageProps) 
           </h1>
           <p className="mt-4 text-base leading-8 text-white/75 sm:text-lg">
             {isAr
-              ? "ابحث عن سكنات في اسطنبول: سكن طلابي، شقق للايجار، اجار غرفة. إدراجات موثقة وأسعار شفافة."
-              : "Find housing in Istanbul: student housing, apartments for rent, rooms for rent. Verified listings and transparent pricing."}
+              ? "ابحث عن سكنات في اسطنبول: سكن طلابي، شقق للايجار، اجار غرفة. إعلانات محدّثة وأسعار واضحة."
+              : "Find housing in Istanbul: student housing, apartments for rent, rooms for rent. Up-to-date listings and clear prices."}
           </p>
           <div className="mt-8">
             <Link
@@ -91,7 +91,7 @@ export default async function IstanbulStudentHousingPage({ params }: PageProps) 
           <li>{isAr ? "• سكن طلابي قرب الجامعات." : "• Student housing near universities."}</li>
           <li>{isAr ? "• شقق للايجار في اسطنبول." : "• Apartments for rent in Istanbul."}</li>
           <li>{isAr ? "• اجار غرفة في اسطنبول." : "• Rooms for rent in Istanbul."}</li>
-          <li>{isAr ? "• إدراجات موثقة." : "• Verified listings."}</li>
+          <li>{isAr ? "• إعلانات محدّثة." : "• Up-to-date listings."}</li>
         </ul>
 
         <h2 className="mt-8 font-heading text-xl font-bold text-ink-900">

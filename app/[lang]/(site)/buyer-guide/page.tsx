@@ -2,6 +2,7 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { getDictionary, hasLocale, type Locale } from "@/lib/i18n"
 import { ShieldCheck, FileCheck, Plane, Home, Banknote, KeyRound } from "lucide-react"
+import { buildWhatsAppHref, getWhatsAppContext } from "@/lib/whatsapp"
 
 export const dynamic = "force-dynamic"
 
@@ -41,7 +42,7 @@ export default async function BuyerGuidePage({
       <h1 className="mt-4 font-heading text-2xl font-bold text-ink-900 sm:text-3xl">
         {isAr ? "دليل المشتري" : "Buyer's guide"}
       </h1>
-      <p className="mt-3 max-w-2xl text-[15px] leading-7 text-slate-600">
+      <p className="mt-3 max-w-2xl text-[14px] sm:text-[15px] leading-7 text-slate-600">
         {isAr
           ? "كل ما تحتاج معرفته لشراء عقار في تركيا — من البحث إلى تسليم المفاتيح."
           : "Everything you need to know to buy property in Turkey — from search to key handover."}
@@ -74,7 +75,11 @@ export default async function BuyerGuidePage({
           {isAr ? "الجنسية التركية" : "Turkish citizenship"}
         </Link>
         <a
-          href="https://wa.me/905432466309"
+          href={buildWhatsAppHref(
+            "905432466309",
+            locale,
+            getWhatsAppContext(`/${locale}/buyer-guide`, locale),
+          )}
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex items-center gap-2 rounded-full bg-[#25D366] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#1eb85a]"

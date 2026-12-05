@@ -20,7 +20,7 @@ const RESEND_ENDPOINT = "https://api.resend.com/emails"
  * Where codes appear to come from.
  *
  * Format is `Display Name <address>`, so the site name and domain can both
- * show up in the recipient's inbox: "Iskan Real Estate | iskantr.com
+ * show up in the recipient's inbox: "Iskan | iskantr.com
  * <noreply@iskantr.com>".
  *
  * `onboarding@resend.dev` works immediately but only delivers to the Resend
@@ -29,7 +29,7 @@ const RESEND_ENDPOINT = "https://api.resend.com/emails"
 function sender(): string {
   return (
     process.env.RESEND_FROM?.trim() ||
-    "Iskan Real Estate | iskantr.com <onboarding@resend.dev>"
+    "Iskan | iskantr.com <onboarding@resend.dev>"
   )
 }
 

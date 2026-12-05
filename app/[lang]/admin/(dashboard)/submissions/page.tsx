@@ -195,7 +195,11 @@ export default async function AdminSubmissionsPage({
                       </a>
                       {waNumber && (
                         <a
-                          href={`https://wa.me/${waNumber}`}
+                          href={`https://wa.me/${waNumber}?text=${encodeURIComponent(
+                            locale === "ar"
+                              ? "مرحباً، أتاصل معك من إسكان بخصوص طلبك عبر الموقع."
+                              : "Hello, I'm contacting you from Iskan about your website request.",
+                          )}`}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-1.5 text-emerald-600 hover:text-emerald-700"

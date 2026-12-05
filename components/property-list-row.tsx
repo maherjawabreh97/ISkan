@@ -14,9 +14,9 @@ import type { Property } from "@/lib/properties"
 import { FavoriteButton } from "@/components/favorite-button"
 import { WhatsAppIcon } from "@/components/whatsapp-icon"
 
-/** Names we run ourselves, which get the office logo instead of a plain label. */
+/** Names for our own listings, which get the Iskan logo instead of a plain label. */
 const OFFICE_NAMES =
-  /^(إسكان العقارية|اسكان العقارية|Iskan Real Estate|iskan)$/i
+  /^(إسكان|اسكان|إسكان العقارية|اسكان العقارية|Iskan|Iskan Rentals|Iskan Real Estate)$/i
 
 /**
  * The horizontal half of the view toggle.

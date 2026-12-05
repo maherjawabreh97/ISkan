@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { getDictionary, hasLocale, type Locale } from "@/lib/i18n"
+import { buildWhatsAppHref, getWhatsAppContext } from "@/lib/whatsapp"
 
 export const dynamic = "force-dynamic"
 
@@ -18,29 +19,29 @@ export default async function SellPage({
   const steps = isAr
     ? [
         "أرسل تفاصيل عقارك (صور، مساحة، سعر).",
-        "نقوم بتقييم العقار وتحديد سعر بيع مقترح.",
-        "نشر الإعلان على الموقع + قنواتنا.",
-        "استقبال عروض من مشترين مهتمين.",
-        "مرافقة في التفاوض والعقد ونقل الملكية (Tapu).",
+        "نراجع الإعلان ونتأكد من اكتمال المعلومات.",
+        "ننشر الإعلان على الموقع.",
+        "يتواصل معك المهتمون مباشرة عبر واتساب أو الهاتف.",
+        "تتفق أنت والمهتم على المعاينة والشروط مباشرة.",
       ]
     : [
         "Send your property details (photos, area, price).",
-        "We appraise the property and propose a listing price.",
-        "We publish the listing on the site + our channels.",
-        "Receive offers from interested buyers.",
-        "We accompany negotiation, contract and title deed (Tapu) transfer.",
+        "We review the listing and check the details are complete.",
+        "We publish the listing on the site.",
+        "Interested people contact you directly on WhatsApp or by phone.",
+        "You and the interested person agree on the viewing and terms directly.",
       ]
 
   return (
     <section className="mx-auto max-w-5xl px-5 py-12 sm:px-8">
       <span className="block h-px w-7 bg-gold-500" />
       <h1 className="mt-4 font-heading text-2xl font-bold text-ink-900 sm:text-3xl">
-        {isAr ? "بع عقارك مع إسكان" : "Sell your property with Iskan"}
+        {isAr ? "أضف عقارك إلى إسكان" : "List your property on Iskan"}
       </h1>
-      <p className="mt-3 max-w-2xl text-[15px] leading-7 text-slate-600">
+      <p className="mt-3 max-w-2xl text-[14px] sm:text-[15px] leading-7 text-slate-600">
         {isAr
-          ? "نبيع عقارك بأفضل سعر وأسرع وقت — مع خدمة احترافية من التقييم حتى تسليم المفاتيح."
-          : "We sell your property at the best price and fastest time — professional service from appraisal to key handover."}
+          ? "اعرض عقارك للطلاب والعائلات في إسطنبول. الإعلان مجاني، والمهتمون يتواصلون معك مباشرة."
+          : "Show your property to students and families in Istanbul. Listing is free, and interested people contact you directly."}
       </p>
 
       <div className="mt-8 rounded-2xl bg-sand-50 p-6 ring-1 ring-slate-200/70">
@@ -62,14 +63,14 @@ export default async function SellPage({
       <div className="mt-8 grid gap-4 sm:grid-cols-3">
         {(isAr
           ? [
-              { t: "تقييم مجاني", d: "تقييم عقارك بدون التزام." },
-              { t: "تسويق واسع", d: "عرض على موقعنا + قنواتنا." },
-              { t: "مرافقة كاملة", d: "من التفاوض إلى Tapu." },
+              { t: "إعلان مجاني", d: "أضف إعلانك دون رسوم." },
+              { t: "وصول واسع", d: "إعلانك يظهر للطلاب والعائلات في إسطنبول." },
+              { t: "تواصل مباشر", d: "المهتمون يتواصلون معك مباشرة." },
             ]
           : [
-              { t: "Free appraisal", d: "Appraise your property with no obligation." },
-              { t: "Wide marketing", d: "Listed on our site + our channels." },
-              { t: "Full accompaniment", d: "From negotiation to Tapu." },
+              { t: "Free listing", d: "Add your listing at no cost." },
+              { t: "Broad reach", d: "Your listing is shown to students and families in Istanbul." },
+              { t: "Direct contact", d: "Interested people contact you directly." },
             ]
         ).map((b, i) => (
           <div
@@ -90,7 +91,11 @@ export default async function SellPage({
           {isAr ? "أرسل عقارك" : "Submit your property"}
         </Link>
         <a
-          href="https://wa.me/905432466309"
+          href={buildWhatsAppHref(
+            "905432466309",
+            locale,
+            getWhatsAppContext(`/${locale}/sell`, locale),
+          )}
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex items-center gap-2 rounded-full bg-[#25D366] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#1eb85a]"

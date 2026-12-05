@@ -15,19 +15,7 @@ import { CurrencySwitcher } from "./currency-switcher"
 import { LanguageSwitcher } from "./language-switcher"
 import { Logo } from "./logo"
 import { WhatsAppIcon } from "./whatsapp-icon"
-import {
-  FacebookIcon,
-  InstagramIcon,
-  LinkedinIcon,
-  XIcon,
-} from "./social-icons"
-
-const socials = [
-  { icon: FacebookIcon, label: "Facebook" },
-  { icon: InstagramIcon, label: "Instagram" },
-  { icon: XIcon, label: "X" },
-  { icon: LinkedinIcon, label: "LinkedIn" },
-]
+import { WhatsAppLink } from "./whatsapp-link"
 
 export function SiteFooter({
   locale,
@@ -104,15 +92,14 @@ export function SiteFooter({
                 <Phone className="size-4" />
                 <span dir="ltr">{site.phone}</span>
               </a>
-              <a
-                href={`https://wa.me/905432466309`}
-                target="_blank"
-                rel="noopener noreferrer"
+              <WhatsAppLink
+                phone="905432466309"
+                locale={locale}
                 className="inline-flex items-center gap-2 rounded-full border border-gold-400/40 bg-gold-400/10 px-6 py-3 text-sm font-extrabold text-gold-300 transition hover:bg-gold-400 hover:text-ink-950"
               >
                 <WhatsAppIcon className="size-4" />
-                WhatsApp
-              </a>
+                {locale === "ar" ? "واتساب" : "WhatsApp"}
+              </WhatsAppLink>
               <Link
                 href={`/${locale}/submit`}
                 className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-6 py-3 text-sm font-extrabold text-white transition hover:border-gold-400/50 hover:bg-white/10"
@@ -134,22 +121,7 @@ export function SiteFooter({
             <p className="mt-4 text-sm font-extrabold tracking-wide text-gold-300">
               {dict.brand.officeName}
             </p>
-            <p className="mt-2 text-sm font-semibold text-white/80">
-              {dict.brand.tagline}
-            </p>
             <p className="mt-4 text-sm leading-relaxed">{dict.footer.about}</p>
-            <div className="mt-6 flex gap-2.5">
-              {socials.map(({ icon: Icon, label }) => (
-                <a
-                  key={label}
-                  href="#"
-                  aria-label={label}
-                  className="grid size-10 place-items-center rounded-full border border-white/10 bg-white/[0.05] text-white/70 transition hover:border-gold-400/50 hover:bg-gold-400 hover:text-ink-950"
-                >
-                  <Icon className="size-4" />
-                </a>
-              ))}
-            </div>
           </div>
 
           {/* Quick links */}
@@ -221,17 +193,16 @@ export function SiteFooter({
                 </a>
               </li>
               <li>
-                <a
-                  href={`https://wa.me/905432466309`}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <WhatsAppLink
+                  phone="905432466309"
+                  locale={locale}
                   className="flex items-center gap-3 transition hover:text-gold-300"
                 >
                   <span className={iconWrap("text-gold-400")}>
                     <WhatsAppIcon className="size-4" />
                   </span>
-                  <span>WhatsApp</span>
-                </a>
+                  <span>{locale === "ar" ? "واتساب" : "WhatsApp"}</span>
+                </WhatsAppLink>
               </li>
               <li className="flex items-center gap-3">
                 <span className={iconWrap("text-gold-300")}>

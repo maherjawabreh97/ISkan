@@ -4,7 +4,7 @@
  * pulling the seed property records into the browser bundle.
  */
 export const defaultRentAdvertiser = {
-  name: { en: "Iskan Rentals", ar: "إسكان للإيجار" },
+  name: { en: "Iskan", ar: "إسكان" },
   whatsapp: "+905432466309",
   phone: "+905432466309",
   email: "Iskanrealestatetr@gmail.com",

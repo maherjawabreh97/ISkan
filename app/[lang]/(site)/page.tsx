@@ -2,12 +2,9 @@ import Link from "next/link"
 import Image from "next/image"
 import type { ReactNode } from "react"
 import { notFound } from "next/navigation"
-import { SafeImage, IMAGE_FALLBACK_SRC } from "@/components/safe-image"
+import { SafeImage } from "@/components/safe-image"
 import {
   ArrowUpRight,
-  Award,
-  Bath,
-  BedDouble,
   BedSingle,
   Briefcase,
   Building2,
@@ -15,28 +12,21 @@ import {
   Hotel,
   KeyRound,
   Map,
-  MapPin,
   MessageCircle,
   Plus,
-  Ruler,
   SearchCheck,
   Send,
-  ShieldCheck,
-  Users,
   Building,
 } from "lucide-react"
 import { PropertyCard } from "@/components/property-card"
-import { PriceDisplay } from "@/components/price-display"
 import { SearchBox } from "@/components/search-box"
 import { Reveal } from "@/components/reveal"
 import { HeroParallax } from "@/components/hero-parallax"
-import { Counter } from "@/components/counter"
-import { ListingTicker } from "@/components/listing-ticker"
 import type { PropertyTypeKey } from "@/lib/dictionaries/types"
 import { getDictionary, hasLocale, type Locale } from "@/lib/i18n"
 import { getProperties } from "@/lib/properties-store"
-import { formatPrice } from "@/lib/format"
 import { WhatsAppIcon } from "@/components/whatsapp-icon"
+import { buildWhatsAppHref } from "@/lib/whatsapp"
 
 export const dynamic = "force-dynamic"
 
@@ -94,7 +84,7 @@ function SectionHead({
         </h2>
         {subtitle && (
           <p
-            className={`mt-2 text-[15px] leading-7 ${
+            className={`mt-2 text-[14px] sm:text-[15px] leading-7 ${
               dark ? "text-white/60" : "text-slate-500"
             }`}
           >
@@ -132,19 +122,44 @@ export default async function HomePage({
   const dict = await getDictionary(locale)
   const properties = await getProperties()
 
-  const byNewest = [...properties].sort(
-    (a, b) =>
-      new Date(b.dateAdded).getTime() - new Date(a.dateAdded).getTime(),
-  )
-
-  const featured = properties.some((property) => property.featured)
-    ? properties.filter((property) => property.featured).slice(0, 6)
-    : byNewest.slice(0, 6)
-
-  const featuredSlugs = new Set(featured.map((property) => property.slug))
-  const latest = byNewest
-    .filter((property) => !featuredSlugs.has(property.slug))
-    .slice(0, 6)
+  /*
+   * Homepage listed-rooms section: a small, de-duplicated set of listings that
+   * are genuinely available right now. We drop rented/sold items, require at
+   * least one real image, prefer listings with an Arabic title, put admin
+   * "featured" picks first, then fill the rest with the newest available. We
+   * never repeat a listing and never mix rented listings in.
+   */
+  const ARABIC_LETTER = /[\u0600-\u06FF]/
+  const listedRooms = (() => {
+    const seen = new Set<string>()
+    const out: typeof properties = []
+    const pool = properties
+      .filter((p) => p.status !== "rented")
+      .filter((p) => p.images.length > 0)
+      .filter((p) => p.purpose === "rent")
+      .sort((a, b) => {
+        if (a.featured !== b.featured) return a.featured ? -1 : 1
+        return new Date(b.dateAdded).getTime() - new Date(a.dateAdded).getTime()
+      })
+    // First pass: prefer listings whose own title is in Arabic.
+    for (const p of pool) {
+      if (out.length >= 4) break
+      if (!ARABIC_LETTER.test(p.name.ar)) continue
+      if (seen.has(p.slug)) continue
+      seen.add(p.slug)
+      out.push(p)
+    }
+    // Second pass: top up to 3–4 with any other available listing.
+    if (out.length < 3) {
+      for (const p of pool) {
+        if (out.length >= 4) break
+        if (seen.has(p.slug)) continue
+        seen.add(p.slug)
+        out.push(p)
+      }
+    }
+    return out
+  })()
 
   const typeCounts = properties.reduce<Record<string, number>>((acc, p) => {
     acc[p.type] = (acc[p.type] ?? 0) + 1
@@ -153,16 +168,16 @@ export default async function HomePage({
 
   const faqs = locale === "ar"
     ? [
-        { q: "أين أجد سكنات في اسطنبول؟", a: "تصفح صفحة العقارات، ثم فلتر حسب السعر، المساحة، عدد الغرف والحي. يمكنك أيضاً التواصل مع مستشارنا لاقتراح سكنات في اسطنبول تناسب ميزانيتك." },
+        { q: "أين أجد سكنات في اسطنبول؟", a: "تصفح صفحة العقارات، ثم فلتر حسب السعر، المساحة، عدد الغرف والحي. يمكنك أيضاً تصفح صفحات الأحياء والجامعات للعثور على خيارات قريبة منك." },
         { q: "كم سعر اجار غرفة في اسطنبول؟", a: "يعتمد السعر على الحي، المساحة، التأثيث والقرب من وسائل النقل/الجامعات. عادةً تبدأ أسعار اجار غرفة في اسطنبول من مبالغ متوسطة وتزيد في الأحياء المركزية." },
-        { q: "هل توجد شقق للايجار في اسطنبول للطلاب؟", a: "نعم، نوفر شقق للايجار في اسطنبول وسكنات طلابية قرب الجامعات، مع إدراجات موثقة وأسعار شفافة." },
-        { q: "ما المستندات المطلوبة لاستئجار شقة في اسطنبول؟", a: "عادة: جواز سفر/إقامة، عقد إيجار، ودفعة أولى (إيجار + depozito). نساعدك في مراجعة العقد وتجنب الاحتيال." },
+        { q: "هل توجد شقق للايجار في اسطنبول للطلاب؟", a: "نعم، نعرض شققاً وسكناً طلابياً قرب الجامعات، مع تفاصيل وأسعار واضحة في كل إعلان." },
+        { q: "ما المستندات المطلوبة لاستئجار شقة في اسطنبول؟", a: "عادة: جواز سفر/إقامة، عقد إيجار، ودفعة أولى (إيجار + depozito). راجع العقد بنفسك أو مع مختص قبل التوقيع." },
       ]
     : [
-        { q: "Where can I find housing in Istanbul?", a: "Browse the properties page, then filter by price, area, rooms and district. You can also contact our consultant for housing in Istanbul that fits your budget." },
+        { q: "Where can I find housing in Istanbul?", a: "Browse the properties page, then filter by price, area, rooms and district. You can also browse district and university pages to find options near you." },
         { q: "How much is rent for a room in Istanbul?", a: "It depends on the district, size, furnishing and proximity to transport/universities. Room rents in Istanbul usually start at mid-range prices and increase in central districts." },
-        { q: "Are there apartments for rent in Istanbul for students?", a: "Yes — we offer apartments for rent in Istanbul and student housing near universities, with verified listings and transparent pricing." },
-        { q: "What documents are needed to rent an apartment in Istanbul?", a: "Typically: passport/residence permit, rental contract, and an upfront payment (rent + deposit). We help review contracts and avoid fraud." },
+        { q: "Are there apartments for rent in Istanbul for students?", a: "Yes — we list apartments and student housing near universities, with clear details and prices in every listing." },
+        { q: "What documents are needed to rent an apartment in Istanbul?", a: "Typically: passport/residence permit, rental contract, and an upfront payment (rent + deposit). Review the contract yourself or with a specialist before signing." },
       ]
 
   const faqJsonLd = {
@@ -174,13 +189,6 @@ export default async function HomePage({
       acceptedAnswer: { "@type": "Answer", text: f.a },
     })),
   }
-
-  const stats = [
-    { value: properties.length, suffix: "", label: dict.hero.statProperties, icon: Building },
-    { value: 12, suffix: "", label: dict.hero.statCities, icon: MapPin },
-    { value: 5, suffix: "", label: dict.hero.statYears, icon: Award },
-    { value: 5000, suffix: "+", label: dict.hero.statCustomers, icon: Users },
-  ]
 
   return (
     <>
@@ -211,22 +219,6 @@ export default async function HomePage({
             <SearchBox locale={locale} dict={dict} />
           </div>
 
-          {/* Quick stats */}
-          <dl className="mt-10 flex flex-wrap gap-x-10 gap-y-5">
-            {stats.map((stat) => (
-              <div key={stat.label}>
-                <dt className="sr-only">{stat.label}</dt>
-                <dd className="font-heading text-2xl font-bold text-white sm:text-[1.75rem]">
-                  <Counter to={stat.value} suffix={stat.suffix} />
-                </dd>
-                <dd className="mt-1 flex items-center gap-1.5 text-xs font-medium text-white/55">
-                  <stat.icon className="size-3.5 text-gold-400" />
-                  {stat.label}
-                </dd>
-              </div>
-            ))}
-          </dl>
-
           <div className="mt-10 flex flex-wrap items-center gap-3">
             <Link
               href={`/${locale}/properties?purpose=rent`}
@@ -236,23 +228,24 @@ export default async function HomePage({
               {dict.common.forRent}
             </Link>
             <a
-              href="https://wa.me/905432466309?text=Verify%20with%20consultant"
+              href={buildWhatsAppHref(
+                "905432466309",
+                locale,
+                locale === "ar" ? "سؤال عن سكن" : "Housing question",
+                locale === "ar"
+                  ? "سؤال عن سكن في إسطنبول"
+                  : "Question about housing in Istanbul",
+              )}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center justify-center gap-2 rounded-full border border-white/20 bg-white/10 px-6 py-3.5 text-sm font-bold text-white transition hover:bg-white/20"
             >
-              <ShieldCheck className="size-4 text-gold-300" />
-              {locale === "ar" ? "تحقق مع مستشار" : "Verify with consultant"}
+              <MessageCircle className="size-4 text-gold-300" />
+              {locale === "ar" ? "اسأل عن سكن" : "Ask about housing"}
             </a>
           </div>
         </div>
       </section>
-
-      <ListingTicker
-        properties={byNewest.slice(0, 5)}
-        locale={locale}
-        dict={dict}
-      />
 
       {/* ============================== CATEGORIES ============================== */}
       <section className="bg-white py-10 lg:py-12">
@@ -298,122 +291,25 @@ export default async function HomePage({
         </div>
       </section>
 
-      {/* ========================== FEATURED ========================== */}
+      {/* ========================== LISTED ROOMS ========================== */}
+      {listedRooms.length > 0 && (
       <section className="bg-sand-50 py-10 lg:py-12">
         <div className="mx-auto max-w-6xl px-5 sm:px-8">
           <SectionHead
-            title={dict.sections.featuredTitle}
-            subtitle={dict.sections.featuredSubtitle}
-          />
-
-          {featured.length > 0 && (
-            <Reveal delay={0} className="mb-6">
-              <Link
-                href={`/${locale}/properties/${featured[0].slug}`}
-                className="group relative grid overflow-hidden rounded-3xl bg-ink-950 text-white shadow-luxe lg:grid-cols-[1.15fr_1fr]"
-              >
-                <div className="relative aspect-[16/10] lg:aspect-auto lg:min-h-[420px]">
-                  <SafeImage
-                    src={featured[0].images[0] || IMAGE_FALLBACK_SRC}
-                    alt={featured[0].name[locale]}
-                    fill
-                    priority
-                    sizes="(min-width: 1024px) 55vw, 100vw"
-                    className="object-cover transition duration-700 group-hover:scale-[1.03]"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-ink-950/80 via-ink-950/20 to-transparent lg:bg-gradient-to-r lg:from-transparent lg:via-ink-950/10 lg:to-ink-950/70" />
-                  <span className="absolute start-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-gold-400 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-ink-950">
-                    <Award className="size-3.5" />
-                    {locale === "ar" ? "عرض مميز" : "Featured"}
-                  </span>
-                </div>
-                <div className="flex min-w-0 flex-col justify-center gap-5 p-6 sm:p-8 lg:p-10">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.08] px-3 py-1 text-[11px] font-bold text-white/80 ring-1 ring-white/10">
-                      <MapPin className="size-3.5 shrink-0 text-gold-300" />
-                      {dict.cities[featured[0].city]}
-                    </span>
-                  </div>
-
-                  <h3 className="line-clamp-2 font-heading text-2xl font-bold leading-[1.35] text-white sm:text-[1.75rem]">
-                    {featured[0].name[locale]}
-                  </h3>
-
-                  <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 rounded-2xl border border-white/10 bg-white/[0.06] px-4 py-3">
-                    <span className="font-heading text-2xl font-bold leading-none text-gold-300 sm:text-3xl">
-                      <PriceDisplay value={featured[0].price} currency={featured[0].currency} />
-                    </span>
-                    {featured[0].pricePerMonth ? (
-                      <span className="text-sm font-medium text-white/60">
-                        {dict.common.perMonth}
-                      </span>
-                    ) : null}
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-white/10 pt-4 text-xs font-semibold text-white/70">
-                    {featured[0].bedrooms > 0 && (
-                      <span className="inline-flex items-center gap-1.5">
-                        <BedDouble className="size-3.5 shrink-0 text-gold-300" />
-                        {featured[0].bedrooms} {dict.common.beds}
-                      </span>
-                    )}
-                    {featured[0].bathrooms > 0 && (
-                      <span className="inline-flex items-center gap-1.5">
-                        <Bath className="size-3.5 shrink-0 text-gold-300" />
-                        {featured[0].bathrooms} {dict.common.baths}
-                      </span>
-                    )}
-                    {featured[0].area > 0 && (
-                      <span className="inline-flex items-center gap-1.5">
-                        <Ruler className="size-3.5 shrink-0 text-gold-300" />
-                        {featured[0].area} {dict.common.sqm}
-                      </span>
-                    )}
-                  </div>
-
-                  <span className="mt-1 inline-flex items-center gap-1.5 text-sm font-bold text-gold-300 transition group-hover:gap-2.5">
-                    {locale === "ar" ? "عرض تفاصيل العقار" : "View property details"}
-                    <ArrowUpRight className="size-4 rtl:-scale-x-100" />
-                  </span>
-                </div>
-              </Link>
-            </Reveal>
-          )}
-
-          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {featured.slice(1).map((property, index) => (
-              <Reveal key={property.slug} delay={index * 0.05} className="h-full">
-                <PropertyCard
-                  property={property}
-                  locale={locale}
-                  dict={dict}
-                  className="h-full"
-                />
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ========================== LATEST ========================== */}
-      {latest.length > 0 && (
-      <section className="bg-white py-10 lg:py-12">
-        <div className="mx-auto max-w-6xl px-5 sm:px-8">
-          <SectionHead
-            title={dict.sections.latestTitle}
-            subtitle={dict.sections.latestSubtitle}
+            title={dict.sections.availableTitle}
+            subtitle={dict.sections.availableSubtitle}
           >
             <Link
               href={`/${locale}/properties`}
               className="inline-flex items-center gap-2 rounded-full border border-slate-300 px-5 py-2.5 text-sm font-bold text-ink-900 transition hover:border-brand-400 hover:text-brand-700"
             >
-              {dict.common.viewAll}
+              {dict.sections.viewAllProperties}
               <ArrowUpRight className="size-4 text-brand-600 rtl:-scale-x-100" />
             </Link>
           </SectionHead>
 
-          <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {latest.map((property, index) => (
+          <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {listedRooms.map((property, index) => (
               <Reveal key={property.slug} delay={index * 0.05} className="h-full">
                 <PropertyCard
                   property={property}
@@ -442,26 +338,26 @@ export default async function HomePage({
         <div className="relative mx-auto max-w-6xl px-5 sm:px-8">
           <SectionHead
             tone="dark"
-            title={locale === "ar" ? "من البحث إلى المفتاح" : "From search to keys"}
+            title={locale === "ar" ? "كيف تستخدم المنصة" : "How to use the platform"}
             subtitle={
               locale === "ar"
-                ? "أربع خطوات واضحة، بدون مفاجآت وبدون أتعاب خفية."
-                : "Four clear steps, no surprises and no hidden fees."
+                ? "أربع خطوات واضحة: ابحث، قارن، تواصل، واتفق مباشرة مع المعلن."
+                : "Four clear steps: search, compare, contact, and agree directly with the advertiser."
             }
           />
           <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {(locale === "ar"
               ? [
-                  { n: "01", t: "استشارة", d: "نحدد ميزانيتك وعدد الأشخاص والحي الأنسب لك.", Icon: MessageCircle, anim: "animate-icon-bob" },
-                  { n: "02", t: "اختيار", d: "نرشح سكنات مطابقة ونرتب جولة حضورياً أو عبر الفيديو.", Icon: SearchCheck, anim: "animate-icon-tilt" },
-                  { n: "03", t: "تحقق", d: "نتأكد من الملكية وشروط العقد والوديعة قبل التوقيع.", Icon: ShieldCheck, anim: "animate-icon-pulse" },
-                  { n: "04", t: "تسليم", d: "توقيع العقد وتسجيل العنوان وتسليم المفاتيح.", Icon: KeyRound, anim: "animate-icon-bob" },
+                  { n: "01", t: "ابحث", d: "حدد المنطقة والميزانية ونوع السكن، ثم استخدم الفلاتر.", Icon: SearchCheck, anim: "animate-icon-tilt" },
+                  { n: "02", t: "قارن", d: "راجع الصور والتفاصيل والأسعار في أكثر من إعلان.", Icon: Building, anim: "animate-icon-bob" },
+                  { n: "03", t: "تواصل", d: "تواصل مع المعلن مباشرة لترتيب المعاينة.", Icon: MessageCircle, anim: "animate-icon-bob" },
+                  { n: "04", t: "اتفق", d: "العقد والدفع يتمان بينك وبين المالك أو المعلن مباشرة.", Icon: KeyRound, anim: "animate-icon-pulse" },
                 ]
               : [
-                  { n: "01", t: "Consult", d: "We define your budget, household size and best district.", Icon: MessageCircle, anim: "animate-icon-bob" },
-                  { n: "02", t: "Shortlist", d: "We suggest matching homes and arrange a tour in person or on video.", Icon: SearchCheck, anim: "animate-icon-tilt" },
-                  { n: "03", t: "Verify", d: "We check ownership, contract terms and the deposit before signing.", Icon: ShieldCheck, anim: "animate-icon-pulse" },
-                  { n: "04", t: "Move in", d: "Contract signed, address registered and keys handed over.", Icon: KeyRound, anim: "animate-icon-bob" },
+                  { n: "01", t: "Search", d: "Set your area, budget and housing type, then use the filters.", Icon: SearchCheck, anim: "animate-icon-tilt" },
+                  { n: "02", t: "Compare", d: "Check photos, details and prices across more than one listing.", Icon: Building, anim: "animate-icon-bob" },
+                  { n: "03", t: "Contact", d: "Message the advertiser directly to arrange a viewing.", Icon: MessageCircle, anim: "animate-icon-bob" },
+                  { n: "04", t: "Agree", d: "The contract and payment happen directly between you and the owner or advertiser.", Icon: KeyRound, anim: "animate-icon-pulse" },
                 ]
             ).map((step) => (
               <Reveal key={step.n} delay={0}>
@@ -566,6 +462,52 @@ export default async function HomePage({
         </div>
       </section>
 
+      {/* ========================== HOUSING IN ISTANBUL ========================== */}
+      <section className="bg-white py-10 lg:py-12">
+        <div className="mx-auto max-w-3xl px-5 sm:px-8">
+          <span className="block h-px w-7 bg-gold-500" />
+          <h2 className="mt-4 font-heading text-xl font-bold leading-tight text-ink-900 sm:text-[1.6rem]">
+            {locale === "ar" ? "السكن في إسطنبول" : "Housing in Istanbul"}
+          </h2>
+          <div className="mt-3 space-y-4 text-[14px] leading-8 text-slate-600 sm:text-[15px]">
+            {locale === "ar" ? (
+              <>
+                <p>
+                  إسطنبول مدينة تستقبل كل عام طلاباً وزواراً ومقيمين جدداً من
+                  داخل تركيا وخارجها، والبحث عن سكن مناسب — قرب الجامعة، وسائل
+                  النقل، وبميزانية معقولة — قد يبدو معقّداً لمن لا يعرف الأحياء
+                  أو لا يتقن اللغة.
+                </p>
+                <p>
+                  إسكان منصة تساعد الأجانب والطلاب على إيجاد غرف وشقق للإيجار
+                  بمعلومات واضحة بالعربية والإنجليزية، ومقارنة الأسعار والموقع
+                  والمرافق، والتصفية حسب الحي أو الجامعة أو الميزانية، ثم التواصل
+                  مع المالك أو المعلن مباشرة لترتيب المعاينة والاتفاق على العقد.
+                </p>
+              </>
+            ) : (
+              <>
+                <p>
+                  Istanbul welcomes students, visitors and new residents every
+                  year, and finding suitable housing — near a university, close
+                  to public transport, and within budget — can feel complicated
+                  for anyone who does not know the districts or speak the
+                  language.
+                </p>
+                <p>
+                  Iskan is a platform that helps foreigners and students find
+                  rooms and apartments for rent with clear information in
+                  Arabic and English, compare price, location and amenities,
+                  filter by district, university or budget, and contact the
+                  owner or advertiser directly to arrange a viewing and agree
+                  on the contract.
+                </p>
+              </>
+            )}
+          </div>
+        </div>
+      </section>
+
       {/* ========================== CTA ========================== */}
       <section className="bg-sand-50 py-10 lg:py-12">
         <div className="mx-auto max-w-6xl px-5 sm:px-8">
@@ -576,10 +518,10 @@ export default async function HomePage({
               <h2 className="font-heading text-xl font-bold leading-tight sm:text-[1.6rem]">
                 {dict.sections.ctaTitle}
               </h2>
-              <p className="mx-auto mt-3 max-w-xl text-[15px] leading-7 text-white/65">
+              <p className="mx-auto mt-3 max-w-xl text-[14px] sm:text-[15px] leading-7 text-white/65">
                 {dict.sections.ctaSubtitle}
               </p>
-              <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+              <div className="mt-8 flex justify-center">
                 <Link
                   href={`/${locale}/submit`}
                   className="btn-gold inline-flex w-full items-center justify-center gap-2 rounded-full px-7 py-3.5 text-sm font-bold sm:w-auto"
@@ -587,22 +529,6 @@ export default async function HomePage({
                   <Plus className="size-4" />
                   {dict.nav.submit}
                 </Link>
-                <a
-                  href="https://wa.me/905432466309"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-white/20 bg-white/10 px-7 py-3.5 text-sm font-bold text-white transition hover:bg-white/20 sm:w-auto"
-                >
-                  <WhatsAppIcon className="size-4 text-gold-300" />
-                  {dict.common.whatsapp}
-                </a>
-                <a
-                  href={`mailto:Iskanrealestatetr@gmail.com`}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-white/20 px-7 py-3.5 text-sm font-bold text-white/90 transition hover:bg-white/10 sm:w-auto"
-                >
-                  {dict.sections.ctaButton}
-                  <ArrowUpRight className="size-4 rtl:-scale-x-100" />
-                </a>
               </div>
             </div>
           </div>

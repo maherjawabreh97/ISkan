@@ -26,12 +26,12 @@ export interface LegalDocument {
 export const termsOfUse: Record<Locale, LegalDocument> = {
   ar: {
     title: "شروط الاستخدام",
-    intro: "تصف هذه الشروط شروط استخدام موقع إسكان العقاري. وباستخدامك الموقع فإنك توافق عليها. الموقع يعمل في تركيا ويخضع للتشريعات التركية، وبالذات قانون حماية البيانات الشخصية.",
+    intro: "تصف هذه الشروط شروط استخدام منصة إسكان. وباستخدامك الموقع فإنك توافق عليها. الموقع يعمل في تركيا ويخضع للتشريعات التركية، وبالذات قانون حماية البيانات الشخصية.",
     date: "آخر تحديث: أكتوبر 2026",
     sections: [
       {
         heading: "1. من نحن",
-        body: "موقع إسكان العقاري منصة لإعلانات العقارات في تركيا. نحن من ينشر الإعلانات، ولسنا طرفاً في أي عقد بيع أو إيجار يتم بين المعلن والمشتري أو المستأجر. أي اتفاق يتم مباشرة بين الأطراف المعنية.",
+        body: "إسكان منصة لإعلانات السكن في تركيا. نحن من ينشر الإعلانات، ولسنا طرفاً في أي عقد بيع أو إيجار يتم بين المعلن والمشتري أو المستأجر. أي اتفاق يتم مباشرة بين الأطراف المعنية.",
       },
       {
         heading: "2. استخدام الموقع",
@@ -82,12 +82,12 @@ export const termsOfUse: Record<Locale, LegalDocument> = {
   en: {
     title: "Terms of Use",
     intro:
-      "These terms govern your use of the Iskan Real Estate website. By using the site you accept them. Iskan operates in Turkey and is subject to Turkish law, most importantly the Personal Data Protection Law (KVKK, Law No. 6698).",
+      "These terms govern your use of the Iskan platform. By using the site you accept them. Iskan operates in Turkey and is subject to Turkish law, most importantly the Personal Data Protection Law (KVKK, Law No. 6698).",
     date: "Last updated: October 2026",
     sections: [
       {
         heading: "1. Who we are",
-        body: "Iskan Real Estate is a listings platform for property in Turkey. We publish the listings; we are not a party to any sale or rental contract concluded between an advertiser and a buyer or tenant. Any such transaction is made directly between the parties concerned.",
+        body: "Iskan is a housing listings platform in Turkey. We publish the listings; we are not a party to any sale or rental contract concluded between an advertiser and a buyer or tenant. Any such transaction is made directly between the parties concerned.",
       },
       {
         heading: "2. Using the site",
@@ -139,8 +139,8 @@ export const termsOfUse: Record<Locale, LegalDocument> = {
 
 export const listingRules: Record<Locale, LegalDocument> = {
   ar: {
-    title: "قواعد نشر الإعلانات العقارية",
-    intro: "هذه الشواعد إلزامية على كل من ينشر إعلاناً عن عقار في إسكان العقاري. والإعلان عن العقارات في تركيا منظّم قانوناً، وفيما يلي ما نتحقق منه قبل النشر.",
+    title: "قواعد نشر الإعلانات",
+    intro: "هذه القواعد إلزامية على كل من ينشر إعلاناً عن عقار على منصة إسكان. والإعلان عن العقارات في تركيا منظّم قانوناً، وفيما يلي ما نتحقق منه قبل النشر.",
     date: "آخر تحديث: أكتوبر 2026",
     sections: [
       {
@@ -188,7 +188,7 @@ export const listingRules: Record<Locale, LegalDocument> = {
   en: {
     title: "Property Listing Rules",
     intro:
-      "These rules are binding on everyone who advertises a property on Iskan Real Estate. Advertising property in Turkey is regulated, and everything below reflects what we check before publishing.",
+      "These rules are binding on everyone who advertises a property on the Iskan platform. Advertising property in Turkey is regulated, and everything below reflects what we check before publishing.",
     date: "Last updated: October 2026",
     sections: [
       {

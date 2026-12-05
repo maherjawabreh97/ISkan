@@ -3,28 +3,25 @@ import type { Dictionary } from "./types"
 const en = {
   brand: {
     name: "Iskan",
-    officeName: "Iskan Real Estate",
-    tagline: "Istanbul's premier real estate agency",
+    officeName: "Iskan — Student Housing Platform",
+    tagline: "Student housing platform in Istanbul",
   },
   nav: {
     home: "Home",
     properties: "Properties",
+    about: "About us",
     contact: "Contact",
     submit: "List your property",
   },
   hero: {
-    badge: "Istanbul's premier rental housing destination",
+    badge: "Student housing, rooms and apartments in Istanbul",
     title1: "Looking for housing in",
     titleHighlight: "Istanbul?",
     title2: "",
     subtitle:
-      "Discover apartments for rent in Istanbul, rooms for rent, and student housing — transparent pricing and verified listings, 24/7.",
+      "Discover apartments for rent in Istanbul, rooms for rent, and student housing — clear prices and up-to-date details.",
     searchButton: "Search",
     listCta: "Have a property? List it free",
-    statProperties: "Listed properties",
-    statCustomers: "Happy clients",
-    statCities: "Districts covered",
-    statYears: "Years of experience",
   },
   common: {
     forSale: "For Sale",
@@ -61,7 +58,7 @@ const en = {
     amenities: "Amenities",
     description: "Description",
     requirements: "Requirements",
-    agent: "Property consultant",
+    agent: "Advertiser",
     advertiser: "Advertiser",
     phone: "Phone",
     email: "Email",
@@ -102,22 +99,20 @@ const en = {
     savedToFavorites: "Added to favorites",
     removedFromFavorites: "Removed from favorites",
     whatsapp: "WhatsApp",
-    verifiedAdvertiser: "Verified advertiser",
   },
   sections: {
-    featuredTitle: "Featured properties",
     featuredSubtitle:
-      "A hand-picked selection of the finest available properties",
+      "An up-to-date selection of currently available listings",
     browseTitle: "Browse by type",
     browseSubtitle: "Choose the property type that fits your lifestyle",
-    latestTitle: "Latest additions",
-    latestSubtitle: "See the newest properties on the market",
-    ctaTitle: "Have a property to sell or rent?",
+    availableTitle: "Rooms available now",
+    availableSubtitle: "Currently available listings — message the advertiser directly.",
+    viewAllProperties: "View all properties",
+    ctaTitle: "Have a room or apartment to rent?",
     ctaSubtitle:
-      "Our consultants are ready to evaluate your property and showcase it to thousands of buyers.",
-    ctaButton: "Contact us",
-    testimonialsTitle: "What our clients say",
-    testimonialsSubtitle: "Trusted by hundreds of families and investors",
+      "List your property for free and reach students and families looking for housing in Istanbul.",
+    testimonialsTitle: "What users say",
+    testimonialsSubtitle: "Reviews from users who shared their experience with Iskan.",
   },
   testimonials: {
     empty: "No testimonials yet",
@@ -209,7 +204,7 @@ const en = {
       "You submitted several listings in a short time. Please try again later.",
     asideTitle: "Need a hand?",
     asideBody:
-      "Send the photos and details on WhatsApp and our team will prepare the listing for you.",
+      "Send the photos and details on WhatsApp and we will review and publish the listing.",
     whatsappCta: "Chat on WhatsApp",
     whatsappPrefill: "Hi, I'd like to list a property on Iskan.",
     responseNote: "We usually reply within minutes during working hours.",
@@ -403,7 +398,7 @@ const en = {
   },
   footer: {
     aboutTitle: "About Iskan",
-    about: "Iskan helps you find, buy and rent exceptional properties across Istanbul with transparent pricing and genuine care.",
+    about: "Iskan is a platform that lists housing, rooms and apartments for rent in Istanbul.",
     quickLinks: "Quick links",
     contactTitle: "Contact",
     rights: "All rights reserved",
@@ -419,12 +414,12 @@ const en = {
   legal: {
     privacyTitle: "Privacy Policy",
     privacyIntro:
-      "This Privacy Policy explains how Iskan Real Estate collects, uses, stores and protects your personal information when you use our website and services.",
+      "This Privacy Policy explains how Iskan collects, uses, stores and protects your personal information when you use our website and services.",
     privacyDate: "Last updated: September 2026",
     privacySections: [
       {
         heading: "1. Who is responsible for your data",
-        body: "Iskan Real Estate in Istanbul is the data controller within the meaning of Article 4 of Turkish Personal Data Protection Law No. 6698 (KVKK). You can reach us at any time at the email address shown on this site.",
+        body: "Iskan in Istanbul is the data controller within the meaning of Article 4 of Turkish Personal Data Protection Law No. 6698 (KVKK). You can reach us at any time at the email address shown on this site.",
       },
       {
         heading: "2. Where your data comes from",
@@ -469,7 +464,7 @@ const en = {
     ],
     cookiesTitle: "Cookie Policy",
     cookiesIntro:
-      "This Cookie Policy explains what cookies are, how Iskan Real Estate uses them, and how you can control them on our website.",
+      "This Cookie Policy explains what cookies are, how Iskan uses them, and how you can control them on our website.",
     cookiesDate: "Last updated: September 2026",
     cookiesSections: [
       {
@@ -497,17 +492,17 @@ const en = {
   meta: {
     homeTitle: "Housing in Istanbul | Apartments & Rooms for Rent | Iskan",
     homeDescription:
-      "Find housing in Istanbul: apartments for rent, rooms for rent, student housing. Verified listings, transparent pricing, professional consultancy. Iskan Real Estate.",
+      "Find housing in Istanbul: apartments for rent, rooms for rent, student housing. Up-to-date listings and clear prices. Iskan platform.",
     propertiesTitle: "Apartments for Rent in Istanbul | Rooms & Student Housing | Iskan",
     propertiesDescription:
       "Browse apartments for rent in Istanbul, student housing, and rooms for rent. Filter by price, area, rooms and district.",
     privacyTitle: "Privacy Policy \u2014 Iskan",
-    privacyDescription: "How Iskan Real Estate collects, uses and protects your personal information.",
+    privacyDescription: "How Iskan collects, uses and protects your personal information.",
     cookiesTitle: "Cookie Policy \u2014 Iskan",
     cookiesDescription: "What cookies Iskan uses and how you can control them.",
     submitTitle: "List Your Property for Free \u2014 Iskan Istanbul",
     submitDescription:
-      "List your apartment, villa or office on Iskan for free. Fill the form, we review and publish your listing. Contact us on WhatsApp for consultation.",
+      "List your apartment, room or property on Iskan for free. Fill the form, we review and publish your listing. Contact us on WhatsApp with any questions.",
   },
 } satisfies Dictionary
 

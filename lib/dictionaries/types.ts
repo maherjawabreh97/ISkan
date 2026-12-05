@@ -90,6 +90,7 @@ export interface Dictionary {
   nav: {
     home: string
     properties: string
+    about: string
     contact: string
     submit: string
   }
@@ -101,10 +102,6 @@ export interface Dictionary {
     subtitle: string
     searchButton: string
     listCta: string
-    statProperties: string
-    statCustomers: string
-    statCities: string
-    statYears: string
   }
   common: {
     forSale: string
@@ -179,18 +176,16 @@ export interface Dictionary {
     savedToFavorites: string
     removedFromFavorites: string
     whatsapp: string
-    verifiedAdvertiser: string
   }
   sections: {
-    featuredTitle: string
     featuredSubtitle: string
     browseTitle: string
     browseSubtitle: string
-    latestTitle: string
-    latestSubtitle: string
+    availableTitle: string
+    availableSubtitle: string
+    viewAllProperties: string
     ctaTitle: string
     ctaSubtitle: string
-    ctaButton: string
     testimonialsTitle: string
     testimonialsSubtitle: string
   }

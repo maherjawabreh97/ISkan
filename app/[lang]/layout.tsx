@@ -47,11 +47,10 @@ export async function generateMetadata({
         "غرف للإيجار إسطنبول",
         "سكنات للطلاب إسطنبول",
         "عقارات إسطنبول",
-        "مكتب عقاري إسطنبول",
+        "منصة سكن طلابي",
         "عقارات باشاكشهر",
         "عقارات كاياشهر",
         "عقارات بيليك دوزو",
-        "استشارات عقارية",
       ]
     : [
         "housing in Istanbul",
@@ -61,7 +60,7 @@ export async function generateMetadata({
         "rent apartment Istanbul",
         "rooms for rent Istanbul",
         "Istanbul rental properties",
-        "real estate agency Istanbul",
+        "student housing platform Istanbul",
         "Basaksehir real estate",
         "Kayashehir properties",
         "Beylikduzu rentals",
@@ -71,7 +70,7 @@ export async function generateMetadata({
   return {
     title: {
       default: title,
-      template: "%s | Iskan Real Estate",
+      template: "%s | Iskan",
     },
     description,
     keywords,
@@ -87,7 +86,7 @@ export async function generateMetadata({
       type: "website",
       locale: isAr ? "ar_TR" : "en_US",
       alternateLocale: isAr ? "en_US" : "ar_TR",
-      siteName: "Iskan Real Estate",
+      siteName: "Iskan",
       title,
       description,
       url: `https://iskantr.com/${locale}`,
@@ -96,7 +95,7 @@ export async function generateMetadata({
           url: "/iskan-icon.png",
           width: 1200,
           height: 630,
-          alt: isAr ? "إسكان — عقارات في إسطنبول" : "Iskan — Real Estate in Istanbul",
+          alt: isAr ? "إسكان — سكن طلابي في إسطنبول" : "Iskan — Student housing in Istanbul",
         },
       ],
     },
@@ -157,14 +156,13 @@ export default async function RootLayout({
           dangerouslySetInnerHTML={{
             __html: JSON.stringify({
               "@context": "https://schema.org",
-              "@type": ["RealEstateAgent", "LocalBusiness"],
-              name: "Iskan Real Estate",
+              "@type": "Organization",
+              name: "Iskan",
               url: "https://iskantr.com",
               logo: "https://iskantr.com/iskan-icon.png",
               description: locale === "ar"
-                ? "إسكان — سكنات وشقق وغرف للإيجار في إسطنبول للطلاب والعائلات"
-                : "Iskan — housing, apartments and rooms for rent in Istanbul for students and families",
-              priceRange: "₺₺",
+                ? "إسكان — منصة سكن طلابي تعرض غرفاً وشققاً للإيجار في إسطنبول"
+                : "Iskan — a student housing platform listing rooms and apartments for rent in Istanbul",
               address: {
                 "@type": "PostalAddress",
                 addressLocality: "Istanbul",
