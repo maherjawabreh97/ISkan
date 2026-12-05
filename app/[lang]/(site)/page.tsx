@@ -123,18 +123,17 @@ export default async function HomePage({
   const properties = await getProperties()
 
   /*
-   * Homepage listed-rooms section: a small, de-duplicated set of listings that
-   * are genuinely available right now. We drop rented/sold items, require at
-   * least one real image, prefer listings with an Arabic title, put admin
-   * "featured" picks first, then fill the rest with the newest available. We
-   * never repeat a listing and never mix rented listings in.
+   * Homepage listed-rooms section: a small, de-duplicated set of listings.
+   * Require at least one real image, prefer listings with an Arabic title, put
+   * admin "featured" picks first, then fill the rest with the newest. Rented
+   * listings are kept (and shown with a "تم التأجير"/Rented badge on the
+   * image); no listing is repeated.
    */
   const ARABIC_LETTER = /[\u0600-\u06FF]/
   const listedRooms = (() => {
     const seen = new Set<string>()
     const out: typeof properties = []
     const pool = properties
-      .filter((p) => p.status !== "rented")
       .filter((p) => p.images.length > 0)
       .filter((p) => p.purpose === "rent")
       .sort((a, b) => {
@@ -458,52 +457,6 @@ export default async function HomePage({
                 <p className="mt-3 text-sm leading-7 text-slate-600">{f.a}</p>
               </details>
             ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ========================== HOUSING IN ISTANBUL ========================== */}
-      <section className="bg-white py-10 lg:py-12">
-        <div className="mx-auto max-w-3xl px-5 sm:px-8">
-          <span className="block h-px w-7 bg-gold-500" />
-          <h2 className="mt-4 font-heading text-xl font-bold leading-tight text-ink-900 sm:text-[1.6rem]">
-            {locale === "ar" ? "السكن في إسطنبول" : "Housing in Istanbul"}
-          </h2>
-          <div className="mt-3 space-y-4 text-[14px] leading-8 text-slate-600 sm:text-[15px]">
-            {locale === "ar" ? (
-              <>
-                <p>
-                  إسطنبول مدينة تستقبل كل عام طلاباً وزواراً ومقيمين جدداً من
-                  داخل تركيا وخارجها، والبحث عن سكن مناسب — قرب الجامعة، وسائل
-                  النقل، وبميزانية معقولة — قد يبدو معقّداً لمن لا يعرف الأحياء
-                  أو لا يتقن اللغة.
-                </p>
-                <p>
-                  إسكان منصة تساعد الأجانب والطلاب على إيجاد غرف وشقق للإيجار
-                  بمعلومات واضحة بالعربية والإنجليزية، ومقارنة الأسعار والموقع
-                  والمرافق، والتصفية حسب الحي أو الجامعة أو الميزانية، ثم التواصل
-                  مع المالك أو المعلن مباشرة لترتيب المعاينة والاتفاق على العقد.
-                </p>
-              </>
-            ) : (
-              <>
-                <p>
-                  Istanbul welcomes students, visitors and new residents every
-                  year, and finding suitable housing — near a university, close
-                  to public transport, and within budget — can feel complicated
-                  for anyone who does not know the districts or speak the
-                  language.
-                </p>
-                <p>
-                  Iskan is a platform that helps foreigners and students find
-                  rooms and apartments for rent with clear information in
-                  Arabic and English, compare price, location and amenities,
-                  filter by district, university or budget, and contact the
-                  owner or advertiser directly to arrange a viewing and agree
-                  on the contract.
-                </p>
-              </>
-            )}
           </div>
         </div>
       </section>
